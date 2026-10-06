@@ -1532,6 +1532,74 @@ kbd {
   to { opacity: 1; transform: translateY(0); filter: blur(0); }
 }
 
+/* ---------- выбор уровня ---------- */
+.levels-panel {
+  width: 54em;
+}
+.levels-panel .note {
+  margin-bottom: 0.9em;
+}
+.lv-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 2.2em;
+}
+.lv-chapter {
+  font-size: 0.72em;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold);
+  padding-bottom: 0.5em;
+  border-bottom: 0.06em solid rgba(107, 93, 67, 0.5);
+  margin-bottom: 0.2em;
+}
+.lv-row {
+  display: grid;
+  grid-template-columns: 1.4em 1fr auto;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 2.5em;
+  border-bottom: 0.06em solid rgba(255, 255, 255, 0.05);
+}
+.lv-num {
+  font-family: var(--f-display);
+  font-weight: 700;
+  color: var(--dim);
+}
+.lv-name {
+  font-family: var(--f-display);
+  font-weight: 600;
+  font-size: 1.08em;
+  min-width: 0;
+}
+.lv-row.locked .lv-name {
+  color: var(--dim);
+  font-style: italic;
+  font-weight: 500;
+}
+.lv-acts {
+  display: flex;
+  gap: 0.3em;
+}
+.mi.lv-go {
+  font-family: var(--f-ui);
+  font-size: 0.74em;
+  font-weight: 700;
+  padding: 0.3em 0.7em;
+  border: 0.06em solid rgba(107, 93, 67, 0.55);
+  color: var(--gold);
+  white-space: nowrap;
+}
+.mi.lv-go::before {
+  display: none;
+}
+.mi.lv-go.focus {
+  transform: none;
+  color: var(--bone);
+  border-color: var(--ember);
+  box-shadow: inset 0 0 0.8em rgba(242, 166, 90, 0.25);
+}
+
 </style>
 </head>
 <body>
@@ -1927,6 +1995,9 @@ window.G = window.G || {};
     { num: 'I', name: 'Сумрачная Роща', sub: 'Где свет уснул под корнями' },
     { num: 'II', name: 'Пепельная Цитадель', sub: 'Где пламя стало тюремщиком' },
   ];
+
+  // Версия игры — видна на титульном экране, чтобы было понятно, что загрузилась свежая сборка
+  G.VERSION = '1.5';
 
   // Стоимость повышения уровня
   G.levelCost = (lvl) => Math.floor(70 * Math.pow(1.17, lvl - 1));
@@ -11594,7 +11665,7 @@ void main(){
         </div>
         <nav class="menu title-menu"></nav>
         <div class="press">Кликните или нажмите любую клавишу</div>
-        <div class="foot">${this.g.post.ok ? '' : 'WebGL недоступен — постобработка упрощена · '}Клавиатура, мышь, геймпад и сенсор</div>`
+        <div class="foot">${this.g.post.ok ? '' : 'WebGL недоступен — постобработка упрощена · '}Клавиатура, мышь, геймпад и сенсор · версия ${G.VERSION}</div>`
       );
       this.titleEl = s;
       this.screens.appendChild(s);
@@ -11617,6 +11688,8 @@ void main(){
           else this.beginPlay(true);
         })
       );
+      const un = g.unlockInfo();
+      if (un.all || un.max > 0) nav.appendChild(this.btn('Выбор уровня', () => this.openLevelSelect()));
       if (g.save.completed || g.save.ng > 0)
         nav.appendChild(
           this.btn('Вернуться к Трону Пепла', () =>
@@ -11673,6 +11746,7 @@ void main(){
       nav.appendChild(this.btn('Снаряжение', () => this.openInventory()));
       nav.appendChild(this.btn('Управление', () => this.openControls()));
       nav.appendChild(this.btn('Настройки', () => this.openSettings()));
+      if (this.g.unlockInfo().all) nav.appendChild(this.btn('Выбор уровня', () => this.openLevelSelect()));
       nav.appendChild(this.btn('В главное меню', () => this.confirm('Выйти в главное меню?', 'Прогресс сохраняется у фонарей и при переходе между уровнями.', () => {
         this.closeAll();
         this.g.toTitle();
@@ -11681,6 +11755,44 @@ void main(){
       $('.pause-info', s).innerHTML = `<span>Глава ${G.CHAPTERS[d.chapter].num} · ${esc(d.name)}</span><span>Время ${U.fmtTime(g.save.time)}</span><span>Смертей ${g.save.deaths}</span>`;
       G.sound.menuSelect();
       this.push({ el: s, closeOnPause: true });
+    }
+
+    // ---------- выбор уровня ----------
+    openLevelSelect() {
+      const g = this.g, un = g.unlockInfo();
+      const s = this.screen(
+        'levels',
+        `<div class="panel levels-panel"><h1>Выбор уровня</h1>
+          <p class="note">${un.all ? 'Игра пройдена — открыты все уровни.' : 'Открыты уровни, до которых вы уже дошли. После победы над Пепельным Королём откроются все.'} Оружие, броня и прокачка сохраняются.</p>
+          <div class="lv-cols"></div><div class="row"></div></div>`
+      );
+      const cols = $('.lv-cols', s);
+      G.CHAPTERS.forEach((ch, ci) => {
+        const col = el('div', 'lv-col');
+        col.appendChild(el('div', 'lv-chapter', `Глава ${ch.num} · ${esc(ch.name)}`));
+        G.LEVELS.forEach((def, i) => {
+          if (def.chapter !== ci) return;
+          const open = i <= un.max;
+          const row = el('div', 'lv-row' + (open ? '' : ' locked'));
+          const num = i - G.LEVELS.findIndex((l) => l.chapter === ci) + 1;
+          row.appendChild(el('span', 'lv-num', String(num)));
+          const name = el('span', 'lv-name', open ? esc(def.name) : 'Ещё не открыт');
+          row.appendChild(name);
+          const acts = el('span', 'lv-acts');
+          if (open) {
+            if (def.boss) {
+              const bossName = def.boss === 'warden' ? 'Хранитель' : 'Король';
+              acts.appendChild(this.btn('Бой: ' + bossName, () => g.goToLevel(i, true), 'lv-go'));
+              acts.appendChild(this.btn(def.boss === 'king' ? 'К финалу' : 'Без босса', () => g.goToLevel(i, false), 'lv-go'));
+            } else acts.appendChild(this.btn('Играть', () => g.goToLevel(i, false), 'lv-go'));
+          }
+          row.appendChild(acts);
+          col.appendChild(row);
+        });
+        cols.appendChild(col);
+      });
+      $('.row', s).appendChild(this.btn('Назад', () => this.back()));
+      this.push({ el: s, focus: s.querySelector('.lv-go') });
     }
 
     // ---------- управление (переназначение клавиш) ----------
@@ -12200,6 +12312,7 @@ void main(){
       const nav = $('.menu', sc);
       nav.appendChild(this.btn('Новая игра+', () => this.beginPlay(true, true)));
       nav.appendChild(this.btn('Финал ещё раз', () => this.g.replayCinema()));
+      nav.appendChild(this.btn('Выбор уровня', () => this.openLevelSelect()));
       nav.appendChild(this.btn('Главное меню', () => {
         this.closeAll();
         this.g.toTitle();
@@ -12630,6 +12743,7 @@ void main(){
       this.levelIndex = index;
       // во второй главе двойной прыжок обязателен — гарантируем его
       if (def.chapter >= 1) this.save.abilities.double = true;
+      this.save.maxLevel = Math.max(this.save.maxLevel || 0, index);
       this.def = def;
       this.world = new G.World(def);
       this.theme = this.world.theme;
@@ -13203,6 +13317,7 @@ void main(){
     }
     onBossDead(b) {
       this.save.bosses[this.def.boss] = true;
+      if (this.def.boss === 'king') this.save.unlockedAll = true;
       this.bossDefeatedHere = true;
       this.bossFight = false;
       this.cutscene = false;
@@ -13249,6 +13364,51 @@ void main(){
       this.cinema = new G.Cinema(this, this.greatLantern || null, 1);
       this.mode = 'cinema';
     }
+    // Какие уровни открыты для выбора. Учитывает и старые сохранения:
+    // прохождение, Новую игру+, побеждённых боссов и найденные в поздних уровнях вещи.
+    unlockInfo() {
+      const s = this.save, last = G.LEVELS.length - 1;
+      const all = !!(s.unlockedAll || s.completed || (s.ng || 0) > 0 || (s.bosses && s.bosses.king));
+      if (all && !s.unlockedAll) s.unlockedAll = true;
+      let max = Math.max(s.maxLevel || 0, s.level || 0);
+      const found = {
+        daggers: 0, whip: 1, spear: 1, leather: 1, frost: 2, chain: 2, scythe: 3, wanderer: 3, moon: 3,
+        ember: 4, rootmaul: 5, warden: 5, thunder: 5, void: 6, thorn: 6, ash: 6, sunlance: 7, crusher: 8, royal: 8,
+      };
+      for (const id of (s.weapons || []).concat(s.armors || [])) if (found[id] !== undefined) max = Math.max(max, found[id]);
+      if (s.bosses && s.bosses.warden) max = Math.max(max, 5);
+      return { all, max: all ? last : Math.min(max, last) };
+    }
+    // Перейти на выбранный уровень, сохранив снаряжение и прокачку.
+    // withBoss: на уровне с боссом — сразиться снова или считать его побеждённым.
+    goToLevel(idx, withBoss) {
+      const s = this.save, def = G.LEVELS[idx];
+      this.unlockInfo();
+      s.level = idx;
+      s.lantern = null;
+      if (def.boss) {
+        if (withBoss) delete s.bosses[def.boss];
+        else {
+          s.bosses[def.boss] = true;
+          s.lit[idx + ':1'] = true;
+          s.lantern = { level: idx, idx: 1 };
+        }
+      }
+      if (idx > 4) {
+        s.abilities.double = true;
+        s.bosses.warden = true;
+      }
+      this.persist();
+      this.computeStats();
+      this.ui.closeAll();
+      this.ui.cineShow(false);
+      if (this.ui.titleEl) {
+        this.ui.titleEl.remove();
+        this.ui.titleEl = null;
+      }
+      this.startGame(false);
+    }
+
     // Вернуться к Трону Пепла после победы над Королём, сохранив снаряжение и прокачку
     restoreThrone() {
       const s = this.save, idx = G.LEVELS.length - 1;

@@ -192,6 +192,7 @@
       this.levelIndex = index;
       // во второй главе двойной прыжок обязателен — гарантируем его
       if (def.chapter >= 1) this.save.abilities.double = true;
+      this.save.maxLevel = Math.max(this.save.maxLevel || 0, index);
       this.def = def;
       this.world = new G.World(def);
       this.theme = this.world.theme;
@@ -765,6 +766,7 @@
     }
     onBossDead(b) {
       this.save.bosses[this.def.boss] = true;
+      if (this.def.boss === 'king') this.save.unlockedAll = true;
       this.bossDefeatedHere = true;
       this.bossFight = false;
       this.cutscene = false;
@@ -811,6 +813,51 @@
       this.cinema = new G.Cinema(this, this.greatLantern || null, 1);
       this.mode = 'cinema';
     }
+    // Какие уровни открыты для выбора. Учитывает и старые сохранения:
+    // прохождение, Новую игру+, побеждённых боссов и найденные в поздних уровнях вещи.
+    unlockInfo() {
+      const s = this.save, last = G.LEVELS.length - 1;
+      const all = !!(s.unlockedAll || s.completed || (s.ng || 0) > 0 || (s.bosses && s.bosses.king));
+      if (all && !s.unlockedAll) s.unlockedAll = true;
+      let max = Math.max(s.maxLevel || 0, s.level || 0);
+      const found = {
+        daggers: 0, whip: 1, spear: 1, leather: 1, frost: 2, chain: 2, scythe: 3, wanderer: 3, moon: 3,
+        ember: 4, rootmaul: 5, warden: 5, thunder: 5, void: 6, thorn: 6, ash: 6, sunlance: 7, crusher: 8, royal: 8,
+      };
+      for (const id of (s.weapons || []).concat(s.armors || [])) if (found[id] !== undefined) max = Math.max(max, found[id]);
+      if (s.bosses && s.bosses.warden) max = Math.max(max, 5);
+      return { all, max: all ? last : Math.min(max, last) };
+    }
+    // Перейти на выбранный уровень, сохранив снаряжение и прокачку.
+    // withBoss: на уровне с боссом — сразиться снова или считать его побеждённым.
+    goToLevel(idx, withBoss) {
+      const s = this.save, def = G.LEVELS[idx];
+      this.unlockInfo();
+      s.level = idx;
+      s.lantern = null;
+      if (def.boss) {
+        if (withBoss) delete s.bosses[def.boss];
+        else {
+          s.bosses[def.boss] = true;
+          s.lit[idx + ':1'] = true;
+          s.lantern = { level: idx, idx: 1 };
+        }
+      }
+      if (idx > 4) {
+        s.abilities.double = true;
+        s.bosses.warden = true;
+      }
+      this.persist();
+      this.computeStats();
+      this.ui.closeAll();
+      this.ui.cineShow(false);
+      if (this.ui.titleEl) {
+        this.ui.titleEl.remove();
+        this.ui.titleEl = null;
+      }
+      this.startGame(false);
+    }
+
     // Вернуться к Трону Пепла после победы над Королём, сохранив снаряжение и прокачку
     restoreThrone() {
       const s = this.save, idx = G.LEVELS.length - 1;

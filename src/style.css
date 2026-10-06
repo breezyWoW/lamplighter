@@ -1521,3 +1521,71 @@ kbd {
   from { opacity: 0; transform: translateY(0.4em); filter: blur(3px); }
   to { opacity: 1; transform: translateY(0); filter: blur(0); }
 }
+
+/* ---------- выбор уровня ---------- */
+.levels-panel {
+  width: 54em;
+}
+.levels-panel .note {
+  margin-bottom: 0.9em;
+}
+.lv-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 2.2em;
+}
+.lv-chapter {
+  font-size: 0.72em;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold);
+  padding-bottom: 0.5em;
+  border-bottom: 0.06em solid rgba(107, 93, 67, 0.5);
+  margin-bottom: 0.2em;
+}
+.lv-row {
+  display: grid;
+  grid-template-columns: 1.4em 1fr auto;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 2.5em;
+  border-bottom: 0.06em solid rgba(255, 255, 255, 0.05);
+}
+.lv-num {
+  font-family: var(--f-display);
+  font-weight: 700;
+  color: var(--dim);
+}
+.lv-name {
+  font-family: var(--f-display);
+  font-weight: 600;
+  font-size: 1.08em;
+  min-width: 0;
+}
+.lv-row.locked .lv-name {
+  color: var(--dim);
+  font-style: italic;
+  font-weight: 500;
+}
+.lv-acts {
+  display: flex;
+  gap: 0.3em;
+}
+.mi.lv-go {
+  font-family: var(--f-ui);
+  font-size: 0.74em;
+  font-weight: 700;
+  padding: 0.3em 0.7em;
+  border: 0.06em solid rgba(107, 93, 67, 0.55);
+  color: var(--gold);
+  white-space: nowrap;
+}
+.mi.lv-go::before {
+  display: none;
+}
+.mi.lv-go.focus {
+  transform: none;
+  color: var(--bone);
+  border-color: var(--ember);
+  box-shadow: inset 0 0 0.8em rgba(242, 166, 90, 0.25);
+}

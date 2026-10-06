@@ -357,7 +357,7 @@
         </div>
         <nav class="menu title-menu"></nav>
         <div class="press">Кликните или нажмите любую клавишу</div>
-        <div class="foot">${this.g.post.ok ? '' : 'WebGL недоступен — постобработка упрощена · '}Клавиатура, мышь, геймпад и сенсор</div>`
+        <div class="foot">${this.g.post.ok ? '' : 'WebGL недоступен — постобработка упрощена · '}Клавиатура, мышь, геймпад и сенсор · версия ${G.VERSION}</div>`
       );
       this.titleEl = s;
       this.screens.appendChild(s);
@@ -380,6 +380,8 @@
           else this.beginPlay(true);
         })
       );
+      const un = g.unlockInfo();
+      if (un.all || un.max > 0) nav.appendChild(this.btn('Выбор уровня', () => this.openLevelSelect()));
       if (g.save.completed || g.save.ng > 0)
         nav.appendChild(
           this.btn('Вернуться к Трону Пепла', () =>
@@ -436,6 +438,7 @@
       nav.appendChild(this.btn('Снаряжение', () => this.openInventory()));
       nav.appendChild(this.btn('Управление', () => this.openControls()));
       nav.appendChild(this.btn('Настройки', () => this.openSettings()));
+      if (this.g.unlockInfo().all) nav.appendChild(this.btn('Выбор уровня', () => this.openLevelSelect()));
       nav.appendChild(this.btn('В главное меню', () => this.confirm('Выйти в главное меню?', 'Прогресс сохраняется у фонарей и при переходе между уровнями.', () => {
         this.closeAll();
         this.g.toTitle();
@@ -444,6 +447,44 @@
       $('.pause-info', s).innerHTML = `<span>Глава ${G.CHAPTERS[d.chapter].num} · ${esc(d.name)}</span><span>Время ${U.fmtTime(g.save.time)}</span><span>Смертей ${g.save.deaths}</span>`;
       G.sound.menuSelect();
       this.push({ el: s, closeOnPause: true });
+    }
+
+    // ---------- выбор уровня ----------
+    openLevelSelect() {
+      const g = this.g, un = g.unlockInfo();
+      const s = this.screen(
+        'levels',
+        `<div class="panel levels-panel"><h1>Выбор уровня</h1>
+          <p class="note">${un.all ? 'Игра пройдена — открыты все уровни.' : 'Открыты уровни, до которых вы уже дошли. После победы над Пепельным Королём откроются все.'} Оружие, броня и прокачка сохраняются.</p>
+          <div class="lv-cols"></div><div class="row"></div></div>`
+      );
+      const cols = $('.lv-cols', s);
+      G.CHAPTERS.forEach((ch, ci) => {
+        const col = el('div', 'lv-col');
+        col.appendChild(el('div', 'lv-chapter', `Глава ${ch.num} · ${esc(ch.name)}`));
+        G.LEVELS.forEach((def, i) => {
+          if (def.chapter !== ci) return;
+          const open = i <= un.max;
+          const row = el('div', 'lv-row' + (open ? '' : ' locked'));
+          const num = i - G.LEVELS.findIndex((l) => l.chapter === ci) + 1;
+          row.appendChild(el('span', 'lv-num', String(num)));
+          const name = el('span', 'lv-name', open ? esc(def.name) : 'Ещё не открыт');
+          row.appendChild(name);
+          const acts = el('span', 'lv-acts');
+          if (open) {
+            if (def.boss) {
+              const bossName = def.boss === 'warden' ? 'Хранитель' : 'Король';
+              acts.appendChild(this.btn('Бой: ' + bossName, () => g.goToLevel(i, true), 'lv-go'));
+              acts.appendChild(this.btn(def.boss === 'king' ? 'К финалу' : 'Без босса', () => g.goToLevel(i, false), 'lv-go'));
+            } else acts.appendChild(this.btn('Играть', () => g.goToLevel(i, false), 'lv-go'));
+          }
+          row.appendChild(acts);
+          col.appendChild(row);
+        });
+        cols.appendChild(col);
+      });
+      $('.row', s).appendChild(this.btn('Назад', () => this.back()));
+      this.push({ el: s, focus: s.querySelector('.lv-go') });
     }
 
     // ---------- управление (переназначение клавиш) ----------
@@ -963,6 +1004,7 @@
       const nav = $('.menu', sc);
       nav.appendChild(this.btn('Новая игра+', () => this.beginPlay(true, true)));
       nav.appendChild(this.btn('Финал ещё раз', () => this.g.replayCinema()));
+      nav.appendChild(this.btn('Выбор уровня', () => this.openLevelSelect()));
       nav.appendChild(this.btn('Главное меню', () => {
         this.closeAll();
         this.g.toTitle();
