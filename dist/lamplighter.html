@@ -1849,21 +1849,23 @@ window.G = window.G || {};
 'use strict';
 // Ввод: клавиатура (по физическим клавишам — работает в любой раскладке), мышь, геймпад, сенсор.
 (function (G) {
+  // Основная раскладка: стрелки — движение, Z прыжок, X удар, C рывок, V заклинание, B лечение.
+  // Старые клавиши (WASD, Пробел, J/K/L, Q, E, Shift) оставлены как запасные.
   const KEYMAP = {
-    left: ['KeyA', 'ArrowLeft'],
-    right: ['KeyD', 'ArrowRight'],
-    up: ['KeyW', 'ArrowUp'],
-    down: ['KeyS', 'ArrowDown'],
-    jump: ['Space', 'KeyZ', 'KeyK'],
-    attack: ['KeyJ', 'KeyX'],
-    dash: ['ShiftLeft', 'ShiftRight', 'KeyC', 'KeyL'],
-    heal: ['KeyQ', 'KeyR'],
-    spell: ['KeyE', 'KeyV'],
+    left: ['ArrowLeft', 'KeyA'],
+    right: ['ArrowRight', 'KeyD'],
+    up: ['ArrowUp', 'KeyW'],
+    down: ['ArrowDown', 'KeyS'],
+    jump: ['KeyZ', 'Space', 'KeyK'],
+    attack: ['KeyX', 'KeyJ'],
+    dash: ['KeyC', 'ShiftLeft', 'ShiftRight', 'KeyL'],
+    spell: ['KeyV', 'KeyE'],
+    heal: ['KeyB', 'KeyQ', 'KeyR'],
     interact: ['KeyF'],
     inventory: ['KeyI', 'Tab'],
     pause: ['Escape', 'KeyP'],
-    confirm: ['Enter', 'NumpadEnter', 'Space', 'KeyJ', 'KeyZ'],
-    back: ['Escape', 'Backspace'],
+    confirm: ['KeyZ', 'Enter', 'NumpadEnter', 'Space', 'KeyJ'],
+    back: ['KeyX', 'Escape', 'Backspace'],
   };
   const codeToActions = {};
   for (const a in KEYMAP) for (const c of KEYMAP[a]) (codeToActions[c] = codeToActions[c] || []).push(a);
@@ -4193,13 +4195,13 @@ void main(){
     LEVELS.push({
       name: 'Опушка Тумана', chapter: 0, theme: 'mist', map: b.rows(),
       signs: [
-        'A / D или ← → — идти.  Пробел — прыжок. Держите прыжок, чтобы взлететь выше.',
+        '← → — идти.  Z — прыжок (держите, чтобы взлететь выше).  X — удар.  C — рывок.  V — заклинание.  B — лечение.',
         'Фонари — ваши убежища. Подойдите и нажмите ↑, чтобы зажечь и отдохнуть. После гибели вы вернётесь к последнему фонарю.',
         'Чёрная вода обжигает. Падение в неё отнимет здоровье и вернёт вас на край.',
-        'J или ЛКМ — удар.  W + удар — вверх.  S + удар в прыжке — вниз.',
+        'X — удар.  ↑ + X — удар вверх.  ↓ + X в прыжке — удар вниз.',
         'Удар вниз по врагу или шипам подбрасывает вас вверх. Используйте это!',
-        'Shift — рывок. Во время рывка вы неуязвимы. Рывком можно перелететь широкую пропасть.',
-        'Q — фляга света (лечение). E — Пламя души: удары по врагам копят душу, заряд стоит 33.',
+        'C — рывок. Во время рывка вы неуязвимы. Прыжок Z, затем рывок C — так перелетают широкие пропасти.',
+        'B — фляга света (лечение).  V — Пламя души: удары по врагам копят душу, заряд стоит 33.  ↑ + V — световой столп.',
         'I — снаряжение. Оружие и броню ищите в сундуках и у торговцев. Каждое оружие ощущается по-своему.',
       ],
       chests: ['w:daggers', 'sparks:80'],
@@ -4302,7 +4304,7 @@ void main(){
     b.m('L103,19 o108,19 i112,19 i118,19 h124,13 j150,8 g156,8 C165,17 h172,12 o180,17 E191,17');
     LEVELS.push({
       name: 'Пепельные Врата', chapter: 1, theme: 'gates', map: b.rows(),
-      signs: ['Крылья мотылька: нажмите прыжок ещё раз в воздухе. Стены цитадели высоки.'],
+      signs: ['Крылья мотылька: нажмите Z ещё раз в воздухе. Стены цитадели высоки.'],
       chests: ['w:thunder', 'sparks:300'],
     });
   }
@@ -10409,23 +10411,24 @@ void main(){
     // ---------- управление ----------
     openControls() {
       const rows = [
-        ['Движение', 'A / D или ← / →'],
-        ['Прыжок (держать — выше)', 'Пробел · Z · K'],
-        ['Удар', 'J · X · ЛКМ'],
-        ['Удар вверх / вниз', 'W + удар · S + удар в прыжке'],
-        ['Рывок (неуязвимость)', 'Shift · C · L'],
-        ['Фляга лечения', 'Q · R'],
-        ['Заклинание (вверх — столп)', 'E · V · ПКМ'],
-        ['Взаимодействие', 'W · ↑ · F'],
+        ['Движение', '← →'],
+        ['Прыжок (держать — выше)', 'Z'],
+        ['Удар', 'X'],
+        ['Удар вверх / вниз', '↑ + X · ↓ + X в прыжке'],
+        ['Рывок (неуязвимость)', 'C'],
+        ['Заклинание (с ↑ — столп)', 'V'],
+        ['Фляга лечения', 'B'],
+        ['Взаимодействие', '↑'],
+        ['Спрыгнуть с платформы', '↓ + Z'],
         ['Снаряжение', 'I · Tab'],
-        ['Пауза', 'Esc · P'],
-        ['Спрыгнуть с платформы', 'S + прыжок'],
+        ['Пауза', 'Esc'],
+        ['В меню: выбрать / назад', 'Z / X'],
         ['Геймпад', 'A прыжок · X удар · B рывок · Y магия · LB фляга'],
       ];
       const s = this.screen(
         'controls',
         `<div class="panel"><h1>Управление</h1><div class="ctable">${rows.map((r) => `<div class="cr"><span>${esc(r[0])}</span><kbd>${esc(r[1])}</kbd></div>`).join('')}</div>
-        <p class="note">Клавиши работают в любой раскладке. Подбивай врагов ударом вниз, чтобы отскакивать от них и шипов.</p><div class="row"></div></div>`
+        <p class="note">Левая рука — на Z X C V B, правая — на стрелках. Клавиши работают в любой раскладке; WASD, Пробел и J тоже работают. Подбивай врагов ударом вниз, чтобы отскакивать от них и шипов.</p><div class="row"></div></div>`
       );
       $('.row', s).appendChild(this.btn('Назад', () => this.back()));
       this.push({ el: s });
@@ -10488,7 +10491,7 @@ void main(){
             <div class="inv-left scroll"><div class="grid"></div><div class="inv-count"></div></div>
             <div class="inv-right"></div>
           </div>
-          <div class="inv-foot"><span>Enter — экипировать</span><span>Esc — закрыть</span></div>
+          <div class="inv-foot"><span>Z — экипировать</span><span>X — закрыть</span></div>
         </div>`
       );
       const tabs = $('.tabs', s);
@@ -10647,7 +10650,7 @@ void main(){
         `<div class="panel wide">
           <div class="shop-head"><div><h1>Торговка Мойра</h1><p class="quote"></p></div><div class="purse"><span class="spark-ico"></span><b></b></div></div>
           <div class="inv-body"><div class="inv-left scroll"><div class="list"></div></div><div class="inv-right"></div></div>
-          <div class="inv-foot"><span>Enter — купить</span><span>Esc — уйти</span></div>
+          <div class="inv-foot"><span>Z — купить</span><span>X — уйти</span></div>
         </div>`
       );
       const quotes = [
@@ -11716,12 +11719,12 @@ void main(){
         const id = item.slice(2);
         if (!s.weapons.includes(id)) s.weapons.push(id);
         const w = G.WEAPONS[id];
-        toast = { title: 'Новое оружие', text: w.name, sub: w.specialText || 'Нажмите I, чтобы экипировать', icon: gfx.weaponIcon(id) };
+        toast = { title: 'Новое оружие', text: w.name, sub: w.specialText || 'Нажмите I, чтобы надеть', icon: gfx.weaponIcon(id) };
       } else if (item.startsWith('a:')) {
         const id = item.slice(2);
         if (!s.armors.includes(id)) s.armors.push(id);
         const a = G.ARMORS[id];
-        toast = { title: 'Новая броня', text: a.name, sub: a.specialText || 'Нажмите I, чтобы экипировать', icon: gfx.armorIcon(id) };
+        toast = { title: 'Новая броня', text: a.name, sub: a.specialText || 'Нажмите I, чтобы надеть', icon: gfx.armorIcon(id) };
       } else if (item === 'flask') {
         s.flasksMax++;
         this.player.flasks++;

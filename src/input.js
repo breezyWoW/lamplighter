@@ -1,21 +1,23 @@
 'use strict';
 // Ввод: клавиатура (по физическим клавишам — работает в любой раскладке), мышь, геймпад, сенсор.
 (function (G) {
+  // Основная раскладка: стрелки — движение, Z прыжок, X удар, C рывок, V заклинание, B лечение.
+  // Старые клавиши (WASD, Пробел, J/K/L, Q, E, Shift) оставлены как запасные.
   const KEYMAP = {
-    left: ['KeyA', 'ArrowLeft'],
-    right: ['KeyD', 'ArrowRight'],
-    up: ['KeyW', 'ArrowUp'],
-    down: ['KeyS', 'ArrowDown'],
-    jump: ['Space', 'KeyZ', 'KeyK'],
-    attack: ['KeyJ', 'KeyX'],
-    dash: ['ShiftLeft', 'ShiftRight', 'KeyC', 'KeyL'],
-    heal: ['KeyQ', 'KeyR'],
-    spell: ['KeyE', 'KeyV'],
+    left: ['ArrowLeft', 'KeyA'],
+    right: ['ArrowRight', 'KeyD'],
+    up: ['ArrowUp', 'KeyW'],
+    down: ['ArrowDown', 'KeyS'],
+    jump: ['KeyZ', 'Space', 'KeyK'],
+    attack: ['KeyX', 'KeyJ'],
+    dash: ['KeyC', 'ShiftLeft', 'ShiftRight', 'KeyL'],
+    spell: ['KeyV', 'KeyE'],
+    heal: ['KeyB', 'KeyQ', 'KeyR'],
     interact: ['KeyF'],
     inventory: ['KeyI', 'Tab'],
     pause: ['Escape', 'KeyP'],
-    confirm: ['Enter', 'NumpadEnter', 'Space', 'KeyJ', 'KeyZ'],
-    back: ['Escape', 'Backspace'],
+    confirm: ['KeyZ', 'Enter', 'NumpadEnter', 'Space', 'KeyJ'],
+    back: ['KeyX', 'Escape', 'Backspace'],
   };
   const codeToActions = {};
   for (const a in KEYMAP) for (const c of KEYMAP[a]) (codeToActions[c] = codeToActions[c] || []).push(a);

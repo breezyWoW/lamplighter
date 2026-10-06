@@ -692,12 +692,12 @@
         const id = item.slice(2);
         if (!s.weapons.includes(id)) s.weapons.push(id);
         const w = G.WEAPONS[id];
-        toast = { title: 'Новое оружие', text: w.name, sub: w.specialText || 'Нажмите I, чтобы экипировать', icon: gfx.weaponIcon(id) };
+        toast = { title: 'Новое оружие', text: w.name, sub: w.specialText || 'Нажмите I, чтобы надеть', icon: gfx.weaponIcon(id) };
       } else if (item.startsWith('a:')) {
         const id = item.slice(2);
         if (!s.armors.includes(id)) s.armors.push(id);
         const a = G.ARMORS[id];
-        toast = { title: 'Новая броня', text: a.name, sub: a.specialText || 'Нажмите I, чтобы экипировать', icon: gfx.armorIcon(id) };
+        toast = { title: 'Новая броня', text: a.name, sub: a.specialText || 'Нажмите I, чтобы надеть', icon: gfx.armorIcon(id) };
       } else if (item === 'flask') {
         s.flasksMax++;
         this.player.flasks++;

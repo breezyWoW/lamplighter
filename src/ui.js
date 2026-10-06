@@ -419,23 +419,24 @@
     // ---------- управление ----------
     openControls() {
       const rows = [
-        ['Движение', 'A / D или ← / →'],
-        ['Прыжок (держать — выше)', 'Пробел · Z · K'],
-        ['Удар', 'J · X · ЛКМ'],
-        ['Удар вверх / вниз', 'W + удар · S + удар в прыжке'],
-        ['Рывок (неуязвимость)', 'Shift · C · L'],
-        ['Фляга лечения', 'Q · R'],
-        ['Заклинание (вверх — столп)', 'E · V · ПКМ'],
-        ['Взаимодействие', 'W · ↑ · F'],
+        ['Движение', '← →'],
+        ['Прыжок (держать — выше)', 'Z'],
+        ['Удар', 'X'],
+        ['Удар вверх / вниз', '↑ + X · ↓ + X в прыжке'],
+        ['Рывок (неуязвимость)', 'C'],
+        ['Заклинание (с ↑ — столп)', 'V'],
+        ['Фляга лечения', 'B'],
+        ['Взаимодействие', '↑'],
+        ['Спрыгнуть с платформы', '↓ + Z'],
         ['Снаряжение', 'I · Tab'],
-        ['Пауза', 'Esc · P'],
-        ['Спрыгнуть с платформы', 'S + прыжок'],
+        ['Пауза', 'Esc'],
+        ['В меню: выбрать / назад', 'Z / X'],
         ['Геймпад', 'A прыжок · X удар · B рывок · Y магия · LB фляга'],
       ];
       const s = this.screen(
         'controls',
         `<div class="panel"><h1>Управление</h1><div class="ctable">${rows.map((r) => `<div class="cr"><span>${esc(r[0])}</span><kbd>${esc(r[1])}</kbd></div>`).join('')}</div>
-        <p class="note">Клавиши работают в любой раскладке. Подбивай врагов ударом вниз, чтобы отскакивать от них и шипов.</p><div class="row"></div></div>`
+        <p class="note">Левая рука — на Z X C V B, правая — на стрелках. Клавиши работают в любой раскладке; WASD, Пробел и J тоже работают. Подбивай врагов ударом вниз, чтобы отскакивать от них и шипов.</p><div class="row"></div></div>`
       );
       $('.row', s).appendChild(this.btn('Назад', () => this.back()));
       this.push({ el: s });
@@ -498,7 +499,7 @@
             <div class="inv-left scroll"><div class="grid"></div><div class="inv-count"></div></div>
             <div class="inv-right"></div>
           </div>
-          <div class="inv-foot"><span>Enter — экипировать</span><span>Esc — закрыть</span></div>
+          <div class="inv-foot"><span>Z — экипировать</span><span>X — закрыть</span></div>
         </div>`
       );
       const tabs = $('.tabs', s);
@@ -657,7 +658,7 @@
         `<div class="panel wide">
           <div class="shop-head"><div><h1>Торговка Мойра</h1><p class="quote"></p></div><div class="purse"><span class="spark-ico"></span><b></b></div></div>
           <div class="inv-body"><div class="inv-left scroll"><div class="list"></div></div><div class="inv-right"></div></div>
-          <div class="inv-foot"><span>Enter — купить</span><span>Esc — уйти</span></div>
+          <div class="inv-foot"><span>Z — купить</span><span>X — уйти</span></div>
         </div>`
       );
       const quotes = [
