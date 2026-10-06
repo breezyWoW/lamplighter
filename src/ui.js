@@ -177,6 +177,10 @@
         return;
       }
       if (!top) return;
+      if (this.capturing) {
+        inp.consume();
+        return;
+      }
       const p = inp.pressed;
       if (top.onFrame) top.onFrame(dt);
       let dir = null;
@@ -306,6 +310,7 @@
       if (best) this.setFocus(best);
     }
     activate(e) {
+      if (this.captureCancel) this.captureCancel();
       if (!e || e.classList.contains('disabled')) {
         G.sound.deny();
         return;
@@ -416,30 +421,130 @@
       this.push({ el: s, closeOnPause: true });
     }
 
-    // ---------- управление ----------
+    // ---------- управление (переназначение клавиш) ----------
     openControls() {
-      const rows = [
-        ['Движение', '← →'],
-        ['Прыжок (держать — выше)', 'Z'],
-        ['Удар', 'X'],
-        ['Удар вверх / вниз', '↑ + X · ↓ + X в прыжке'],
-        ['Рывок (неуязвимость)', 'C'],
-        ['Заклинание (с ↑ — столп)', 'V'],
-        ['Фляга лечения', 'B'],
-        ['Взаимодействие', '↑'],
-        ['Спрыгнуть с платформы', '↓ + Z'],
-        ['Снаряжение', 'I · Tab'],
-        ['Пауза', 'Esc'],
-        ['В меню: выбрать / назад', 'Z / X'],
-        ['Геймпад', 'A прыжок · X удар · B рывок · Y магия · LB фляга'],
-      ];
+      const g = this.g, inp = G.input;
+      const NAMES = {
+        left: 'Влево', right: 'Вправо', up: 'Вверх · взаимодействие', down: 'Вниз · спрыгнуть',
+        jump: 'Прыжок · в меню «выбрать»', attack: 'Удар · в меню «назад»', dash: 'Рывок', spell: 'Заклинание',
+        heal: 'Фляга лечения', inventory: 'Снаряжение', pause: 'Пауза',
+      };
+      let binds = inp.getBindings();
       const s = this.screen(
         'controls',
-        `<div class="panel"><h1>Управление</h1><div class="ctable">${rows.map((r) => `<div class="cr"><span>${esc(r[0])}</span><kbd>${esc(r[1])}</kbd></div>`).join('')}</div>
-        <p class="note">Левая рука — на Z X C V B, правая — на стрелках. Клавиши работают в любой раскладке; WASD, Пробел и J тоже работают. Подбивай врагов ударом вниз, чтобы отскакивать от них и шипов.</p><div class="row"></div></div>`
+        `<div class="panel keys-panel"><h1>Управление</h1>
+          <div class="kb-cols"><div class="kb-head"><span>Действие</span><span>Клавиша</span><span>Запасная</span></div><div class="kb-head"><span>Действие</span><span>Клавиша</span><span>Запасная</span></div></div>
+          <div class="kb-list"></div>
+          <p class="note kb-note"></p>
+          <div class="row"></div></div>`
       );
-      $('.row', s).appendChild(this.btn('Назад', () => this.back()));
-      this.push({ el: s });
+      const list = $('.kb-list', s), note = $('.kb-note', s);
+      const baseNote = () =>
+        inp.fmt('Выберите клавишу и нажмите новую. Backspace — очистить запасную, Esc — отмена. Esc всегда открывает паузу, Enter всегда подтверждает. Геймпад: A прыжок, X удар, B рывок, Y магия, LB фляга.');
+      const setNote = (t, warn) => {
+        note.textContent = t || baseNote();
+        note.classList.toggle('warn', !!warn);
+      };
+      const apply = () => {
+        inp.setBindings(binds);
+        g.settings.keys = inp.getBindings();
+        G.store.set('lastLamplighter.settings.v1', g.settings);
+        this.cache.prompt = this.cache.sign = null;
+      };
+      const render = () => {
+        list.innerHTML = '';
+        for (const a of G.BINDABLE) {
+          const row = el('div', 'kb-row');
+          row.appendChild(el('span', 'kb-name', esc(NAMES[a])));
+          for (let i = 0; i < 2; i++) {
+            const b = el('button', 'mi kb' + (binds[a][i] ? '' : ' empty'));
+            b.type = 'button';
+            b.tabIndex = -1;
+            b.dataset.a = a;
+            b.dataset.i = i;
+            b.textContent = binds[a][i] ? inp.keyName(binds[a][i]) : '—';
+            b._act = () => listen(b, a, i);
+            row.appendChild(b);
+          }
+          list.appendChild(row);
+        }
+      };
+      const refocus = (a, i) => {
+        const nb = list.querySelector(`[data-a="${a}"][data-i="${i}"]`);
+        if (nb) this.setFocus(nb, true);
+      };
+      const listen = (btn, a, i) => {
+        this.capturing = true;
+        btn.classList.add('listening');
+        btn.textContent = 'Нажмите…';
+        setNote(`Нажмите клавишу для действия «${NAMES[a]}».`);
+        inp.capture = (code) => {
+          this.capturing = false;
+          this.captureCancel = null;
+          if (code === 'Escape') {
+            setNote();
+          } else if (code === 'Backspace' || code === 'Delete') {
+            const other = binds[a][1 - i];
+            if (a !== 'pause' && !other) {
+              G.sound.deny();
+              setNote(`У действия «${NAMES[a]}» должна остаться хотя бы одна клавиша.`, true);
+            } else {
+              binds[a][i] = '';
+              if (!binds[a][0]) binds[a] = [binds[a][1], ''];
+              apply();
+              G.sound.menuBack();
+              setNote();
+            }
+          } else {
+            const old = binds[a][i];
+            let conflict = null;
+            for (const a2 of G.BINDABLE)
+              for (let i2 = 0; i2 < 2; i2++) if (binds[a2][i2] === code && !(a2 === a && i2 === i)) conflict = [a2, i2];
+            if (conflict && conflict[0] !== a && !old && a2Empty(conflict)) {
+              G.sound.deny();
+              setNote(`Клавиша ${inp.keyName(code)} — единственная для «${NAMES[conflict[0]]}». Сначала назначьте ему другую.`, true);
+            } else {
+              if (conflict) {
+                binds[conflict[0]][conflict[1]] = old;
+                if (!binds[conflict[0]][0]) binds[conflict[0]] = [binds[conflict[0]][1], ''];
+              }
+              binds[a][i] = code;
+              apply();
+              G.sound.menuSelect();
+              setNote(conflict && conflict[0] !== a ? `Клавиша ${inp.keyName(code)} переназначена: у «${NAMES[conflict[0]]}» теперь ${old ? inp.keyName(old) : 'другая клавиша'}.` : '');
+            }
+          }
+          render();
+          refocus(a, Math.min(i, binds[a][1] || i === 0 ? i : 0));
+        };
+        this.captureCancel = () => {
+          inp.capture = null;
+          this.capturing = false;
+          this.captureCancel = null;
+          render();
+          setNote();
+        };
+      };
+      const a2Empty = ([a2, i2]) => !binds[a2][1 - i2];
+      render();
+      setNote();
+      const row = $('.row', s);
+      row.appendChild(
+        this.btn('Сбросить', () => {
+          binds = inp.defaultBindings();
+          apply();
+          render();
+          setNote('Восстановлена раскладка по умолчанию: стрелки и Z X C V B.');
+        })
+      );
+      row.appendChild(this.btn('Назад', () => this.back()));
+      this.push({
+        el: s,
+        focus: list.querySelector('.kb'),
+        onClose: () => {
+          if (this.captureCancel) this.captureCancel();
+        },
+      });
     }
 
     // ---------- настройки ----------
@@ -499,7 +604,7 @@
             <div class="inv-left scroll"><div class="grid"></div><div class="inv-count"></div></div>
             <div class="inv-right"></div>
           </div>
-          <div class="inv-foot"><span>Z — экипировать</span><span>X — закрыть</span></div>
+          <div class="inv-foot"><span>${G.input.fmt('{jump}')} — экипировать</span><span>${G.input.fmt('{attack}')} — закрыть</span></div>
         </div>`
       );
       const tabs = $('.tabs', s);
@@ -658,7 +763,7 @@
         `<div class="panel wide">
           <div class="shop-head"><div><h1>Торговка Мойра</h1><p class="quote"></p></div><div class="purse"><span class="spark-ico"></span><b></b></div></div>
           <div class="inv-body"><div class="inv-left scroll"><div class="list"></div></div><div class="inv-right"></div></div>
-          <div class="inv-foot"><span>Z — купить</span><span>X — уйти</span></div>
+          <div class="inv-foot"><span>${G.input.fmt('{jump}')} — купить</span><span>${G.input.fmt('{attack}')} — уйти</span></div>
         </div>`
       );
       const quotes = [
@@ -909,6 +1014,7 @@
         if (this.cache.prompt !== p.text) {
           this.cache.prompt = p.text;
           $('.ptext', this.promptEl).textContent = p.text;
+          $('.key', this.promptEl).textContent = G.input.label('up');
         }
         this.promptPos = p;
       }
@@ -919,7 +1025,7 @@
       if (show) {
         if (this.cache.sign !== s.text) {
           this.cache.sign = s.text;
-          this.signEl.textContent = s.text;
+          this.signEl.textContent = G.input.fmt(s.text);
         }
         this.signPos = s;
       }

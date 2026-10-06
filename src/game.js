@@ -62,6 +62,7 @@
       }
       G.input.bindMouse(this.stage);
       this.settings = Object.assign({ music: 0.55, sfx: 0.8, shake: true, quality: 2 }, G.store.get(SET_KEY) || {});
+      if (this.settings.keys) G.input.setBindings(this.settings.keys);
       this.particles = new G.Particles();
       this.enemies = [];
       this.projectiles = [];
@@ -692,19 +693,19 @@
         const id = item.slice(2);
         if (!s.weapons.includes(id)) s.weapons.push(id);
         const w = G.WEAPONS[id];
-        toast = { title: 'Новое оружие', text: w.name, sub: w.specialText || 'Нажмите I, чтобы надеть', icon: gfx.weaponIcon(id) };
+        toast = { title: 'Новое оружие', text: w.name, sub: w.specialText || G.input.fmt('Нажмите {inventory}, чтобы надеть'), icon: gfx.weaponIcon(id) };
       } else if (item.startsWith('a:')) {
         const id = item.slice(2);
         if (!s.armors.includes(id)) s.armors.push(id);
         const a = G.ARMORS[id];
-        toast = { title: 'Новая броня', text: a.name, sub: a.specialText || 'Нажмите I, чтобы надеть', icon: gfx.armorIcon(id) };
+        toast = { title: 'Новая броня', text: a.name, sub: a.specialText || G.input.fmt('Нажмите {inventory}, чтобы надеть'), icon: gfx.armorIcon(id) };
       } else if (item === 'flask') {
         s.flasksMax++;
         this.player.flasks++;
         toast = { title: 'Осколок склянки', text: 'Фляг света: ' + s.flasksMax, sub: 'На одну флягу лечения больше', icon: gfx.miscIcon('flask') };
       } else if (item === 'double') {
         s.abilities.double = true;
-        toast = { title: 'Крылья мотылька', text: 'Двойной прыжок', sub: 'Нажмите прыжок в воздухе', icon: gfx.miscIcon('wings') };
+        toast = { title: 'Крылья мотылька', text: 'Двойной прыжок', sub: G.input.fmt('Нажмите {jump} в воздухе'), icon: gfx.miscIcon('wings') };
       } else if (item.startsWith('sparks:')) {
         const n = parseInt(item.slice(7), 10);
         this.dropSparks(this.player.cx, this.player.y - 10, n);

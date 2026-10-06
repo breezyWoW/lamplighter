@@ -1,26 +1,55 @@
 'use strict';
 // Ввод: клавиатура (по физическим клавишам — работает в любой раскладке), мышь, геймпад, сенсор.
 (function (G) {
-  // Основная раскладка: стрелки — движение, Z прыжок, X удар, C рывок, V заклинание, B лечение.
-  // Старые клавиши (WASD, Пробел, J/K/L, Q, E, Shift) оставлены как запасные.
-  const KEYMAP = {
+  // Действия, которые игрок может переназначить (по два слота на действие).
+  const BINDABLE = ['left', 'right', 'up', 'down', 'jump', 'attack', 'dash', 'spell', 'heal', 'inventory', 'pause'];
+  // Раскладка по умолчанию: стрелки — движение, Z прыжок, X удар, C рывок, V заклинание, B лечение.
+  const DEFAULT_BINDS = {
     left: ['ArrowLeft', 'KeyA'],
     right: ['ArrowRight', 'KeyD'],
     up: ['ArrowUp', 'KeyW'],
     down: ['ArrowDown', 'KeyS'],
-    jump: ['KeyZ', 'Space', 'KeyK'],
+    jump: ['KeyZ', 'Space'],
     attack: ['KeyX', 'KeyJ'],
-    dash: ['KeyC', 'ShiftLeft', 'ShiftRight', 'KeyL'],
+    dash: ['KeyC', 'ShiftLeft'],
     spell: ['KeyV', 'KeyE'],
-    heal: ['KeyB', 'KeyQ', 'KeyR'],
-    interact: ['KeyF'],
+    heal: ['KeyB', 'KeyQ'],
     inventory: ['KeyI', 'Tab'],
-    pause: ['Escape', 'KeyP'],
-    confirm: ['KeyZ', 'Enter', 'NumpadEnter', 'Space', 'KeyJ'],
-    back: ['KeyX', 'Escape', 'Backspace'],
+    pause: ['KeyP', ''],
   };
-  const codeToActions = {};
-  for (const a in KEYMAP) for (const c of KEYMAP[a]) (codeToActions[c] = codeToActions[c] || []).push(a);
+  // Неизменяемые клавиши: Esc всегда пауза/назад, Enter всегда «выбрать».
+  // В меню «выбрать» — это ещё и клавиши прыжка, «назад» — клавиши удара.
+  const FIXED = { pause: ['Escape'], confirm: ['Enter', 'NumpadEnter'], back: ['Escape', 'Backspace'], interact: ['KeyF'] };
+  let KEYMAP = {};
+  let codeToActions = {};
+
+  const NAMES = {
+    ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', Space: 'Пробел',
+    ShiftLeft: 'Л.Shift', ShiftRight: 'П.Shift', ControlLeft: 'Л.Ctrl', ControlRight: 'П.Ctrl',
+    AltLeft: 'Л.Alt', AltRight: 'П.Alt', MetaLeft: 'Win', MetaRight: 'Win', Enter: 'Enter', NumpadEnter: 'Enter',
+    Tab: 'Tab', Backspace: 'Backspace', Escape: 'Esc', CapsLock: 'Caps', Backquote: 'Ё', Minus: '−', Equal: '=',
+    BracketLeft: '[', BracketRight: ']', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/', Backslash: '\\',
+    Insert: 'Ins', Delete: 'Del', Home: 'Home', End: 'End', PageUp: 'PgUp', PageDown: 'PgDn',
+  };
+  const keyName = (code) => {
+    if (!code) return '—';
+    if (NAMES[code]) return NAMES[code];
+    if (code.startsWith('Key')) return code.slice(3);
+    if (code.startsWith('Digit')) return code.slice(5);
+    if (code.startsWith('Numpad')) return 'Num ' + code.slice(6);
+    return code;
+  };
+
+  const cloneBinds = (b) => {
+    const out = {};
+    for (const a of BINDABLE) {
+      const src = b && Array.isArray(b[a]) ? b[a] : DEFAULT_BINDS[a];
+      const arr = [String(src[0] || ''), String(src[1] || '')];
+      if (!arr[0] && arr[1]) arr.reverse();
+      out[a] = arr[0] || a === 'pause' ? arr : DEFAULT_BINDS[a].slice();
+    }
+    return out;
+  };
 
   const PAD = {
     jump: [0], attack: [2], dash: [1, 5, 7], heal: [4, 6], spell: [3],
@@ -41,10 +70,20 @@
       this.lastDevice = 'keyboard';
       this.anyPressed = false;
       this.enabledMouse = true;
-      for (const a in KEYMAP) this.down[a] = false;
+      this.capture = null;
+      this.setBindings(DEFAULT_BINDS);
 
       window.addEventListener('keydown', (e) => {
         if (e.code === 'Tab' || e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
+        if (this.capture) {
+          // режим назначения клавиши: нажатие уходит в редактор управления, а не в игру
+          e.preventDefault();
+          if (e.repeat) return;
+          const cb = this.capture;
+          this.capture = null;
+          cb(e.code);
+          return;
+        }
         if (e.repeat) return;
         this.keys.add(e.code);
         this.queue.push(e.code);
@@ -73,6 +112,38 @@
       el.addEventListener('contextmenu', (e) => e.preventDefault());
     }
 
+    // Применить пользовательскую раскладку
+    setBindings(b) {
+      this.binds = cloneBinds(b);
+      KEYMAP = {};
+      for (const a of BINDABLE) KEYMAP[a] = this.binds[a].filter(Boolean);
+      for (const a in FIXED) KEYMAP[a] = (KEYMAP[a] || []).concat(FIXED[a]);
+      KEYMAP.confirm = KEYMAP.jump.filter((c) => !FIXED.back.includes(c)).concat(FIXED.confirm);
+      KEYMAP.back = KEYMAP.attack.filter((c) => !FIXED.confirm.includes(c)).concat(FIXED.back);
+      codeToActions = {};
+      for (const a in KEYMAP) for (const c of KEYMAP[a]) (codeToActions[c] = codeToActions[c] || []).push(a);
+      for (const a in KEYMAP) if (this.down[a] === undefined) this.down[a] = false;
+    }
+    getBindings() {
+      return cloneBinds(this.binds);
+    }
+    defaultBindings() {
+      return cloneBinds(DEFAULT_BINDS);
+    }
+    keyName(code) {
+      return keyName(code);
+    }
+    // Подпись основной клавиши действия, например «Z»
+    label(action) {
+      const b = this.binds[action];
+      if (!b) return action === 'interact' ? keyName(this.binds.up[0]) : '?';
+      return keyName(b[0] || b[1]);
+    }
+    // Подставить текущие клавиши в текст: «{jump} — прыжок» → «Z — прыжок»
+    fmt(text) {
+      return String(text).replace(/\{(\w+)\}/g, (m, a) => (this.binds[a] ? this.label(a) : m));
+    }
+
     setVirtual(action, on) {
       if (on && !this.virtual[action]) this.queue.push('V:' + action);
       this.virtual[action] = on;
@@ -83,6 +154,7 @@
       const prevDown = Object.assign({}, this.down);
       for (const a in KEYMAP) this.pressed[a] = false;
       this.anyPressed = false;
+      if (this.capture) this.queue.length = 0;
       // события нажатий за кадр
       for (const code of this.queue) {
         this.anyPressed = true;
@@ -151,6 +223,7 @@
     }
 
     clearAll() {
+      this.capture = null;
       this.keys.clear();
       this.queue.length = 0;
       this.virtual = {};
@@ -159,4 +232,5 @@
   }
 
   G.input = new Input();
+  G.BINDABLE = BINDABLE;
 })(window.G);

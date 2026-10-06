@@ -1338,6 +1338,90 @@ kbd {
   }
 }
 
+/* ---------- переназначение клавиш ---------- */
+.keys-panel {
+  width: 54em;
+  padding-top: 1.1em;
+}
+.keys-panel h1 {
+  margin-bottom: 0.4em;
+}
+.kb-cols,
+.kb-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 2.2em;
+}
+.kb-list {
+  grid-auto-flow: column;
+  grid-template-rows: repeat(6, auto);
+  padding: 0 0.3em;
+}
+.kb-head,
+.kb-row {
+  display: grid;
+  grid-template-columns: 1fr 5.6em 5.6em;
+  gap: 0.5em;
+  align-items: center;
+}
+.kb-head {
+  font-size: 0.68em;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dim);
+  padding: 0 0.45em 0.4em;
+}
+.kb-head span:not(:first-child) {
+  text-align: center;
+}
+.kb-row {
+  padding: 0.14em 0;
+  border-bottom: 0.06em solid rgba(255, 255, 255, 0.05);
+}
+.kb-name {
+  font-size: 0.88em;
+  min-width: 0;
+}
+.mi.kb {
+  font-family: var(--f-ui);
+  font-size: 0.9em;
+  font-weight: 700;
+  text-align: center;
+  padding: 0.3em 0.4em;
+  border: 0.06em solid rgba(107, 93, 67, 0.55);
+  color: var(--gold);
+  background: rgba(8, 9, 13, 0.6);
+}
+.mi.kb::before {
+  display: none;
+}
+.mi.kb.focus {
+  transform: none;
+  border-color: var(--ember);
+  color: var(--bone);
+  box-shadow: inset 0 0 0.8em rgba(242, 166, 90, 0.25);
+}
+.mi.kb.empty {
+  color: var(--dim);
+}
+.mi.kb.listening {
+  color: var(--ember);
+  border-color: var(--ember);
+  animation: pulse 1.1s ease-in-out infinite;
+}
+.kb-note {
+  min-height: 2.9em;
+  margin: 0.8em auto 0;
+  font-size: 0.8em;
+}
+.kb-note.warn {
+  color: var(--bad);
+}
+.keys-panel .kb-note {
+  margin: 0.9em auto 0;
+  max-width: 46em;
+}
+
 </style>
 </head>
 <body>
@@ -1849,26 +1933,55 @@ window.G = window.G || {};
 'use strict';
 // Ввод: клавиатура (по физическим клавишам — работает в любой раскладке), мышь, геймпад, сенсор.
 (function (G) {
-  // Основная раскладка: стрелки — движение, Z прыжок, X удар, C рывок, V заклинание, B лечение.
-  // Старые клавиши (WASD, Пробел, J/K/L, Q, E, Shift) оставлены как запасные.
-  const KEYMAP = {
+  // Действия, которые игрок может переназначить (по два слота на действие).
+  const BINDABLE = ['left', 'right', 'up', 'down', 'jump', 'attack', 'dash', 'spell', 'heal', 'inventory', 'pause'];
+  // Раскладка по умолчанию: стрелки — движение, Z прыжок, X удар, C рывок, V заклинание, B лечение.
+  const DEFAULT_BINDS = {
     left: ['ArrowLeft', 'KeyA'],
     right: ['ArrowRight', 'KeyD'],
     up: ['ArrowUp', 'KeyW'],
     down: ['ArrowDown', 'KeyS'],
-    jump: ['KeyZ', 'Space', 'KeyK'],
+    jump: ['KeyZ', 'Space'],
     attack: ['KeyX', 'KeyJ'],
-    dash: ['KeyC', 'ShiftLeft', 'ShiftRight', 'KeyL'],
+    dash: ['KeyC', 'ShiftLeft'],
     spell: ['KeyV', 'KeyE'],
-    heal: ['KeyB', 'KeyQ', 'KeyR'],
-    interact: ['KeyF'],
+    heal: ['KeyB', 'KeyQ'],
     inventory: ['KeyI', 'Tab'],
-    pause: ['Escape', 'KeyP'],
-    confirm: ['KeyZ', 'Enter', 'NumpadEnter', 'Space', 'KeyJ'],
-    back: ['KeyX', 'Escape', 'Backspace'],
+    pause: ['KeyP', ''],
   };
-  const codeToActions = {};
-  for (const a in KEYMAP) for (const c of KEYMAP[a]) (codeToActions[c] = codeToActions[c] || []).push(a);
+  // Неизменяемые клавиши: Esc всегда пауза/назад, Enter всегда «выбрать».
+  // В меню «выбрать» — это ещё и клавиши прыжка, «назад» — клавиши удара.
+  const FIXED = { pause: ['Escape'], confirm: ['Enter', 'NumpadEnter'], back: ['Escape', 'Backspace'], interact: ['KeyF'] };
+  let KEYMAP = {};
+  let codeToActions = {};
+
+  const NAMES = {
+    ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', Space: 'Пробел',
+    ShiftLeft: 'Л.Shift', ShiftRight: 'П.Shift', ControlLeft: 'Л.Ctrl', ControlRight: 'П.Ctrl',
+    AltLeft: 'Л.Alt', AltRight: 'П.Alt', MetaLeft: 'Win', MetaRight: 'Win', Enter: 'Enter', NumpadEnter: 'Enter',
+    Tab: 'Tab', Backspace: 'Backspace', Escape: 'Esc', CapsLock: 'Caps', Backquote: 'Ё', Minus: '−', Equal: '=',
+    BracketLeft: '[', BracketRight: ']', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/', Backslash: '\\',
+    Insert: 'Ins', Delete: 'Del', Home: 'Home', End: 'End', PageUp: 'PgUp', PageDown: 'PgDn',
+  };
+  const keyName = (code) => {
+    if (!code) return '—';
+    if (NAMES[code]) return NAMES[code];
+    if (code.startsWith('Key')) return code.slice(3);
+    if (code.startsWith('Digit')) return code.slice(5);
+    if (code.startsWith('Numpad')) return 'Num ' + code.slice(6);
+    return code;
+  };
+
+  const cloneBinds = (b) => {
+    const out = {};
+    for (const a of BINDABLE) {
+      const src = b && Array.isArray(b[a]) ? b[a] : DEFAULT_BINDS[a];
+      const arr = [String(src[0] || ''), String(src[1] || '')];
+      if (!arr[0] && arr[1]) arr.reverse();
+      out[a] = arr[0] || a === 'pause' ? arr : DEFAULT_BINDS[a].slice();
+    }
+    return out;
+  };
 
   const PAD = {
     jump: [0], attack: [2], dash: [1, 5, 7], heal: [4, 6], spell: [3],
@@ -1889,10 +2002,20 @@ window.G = window.G || {};
       this.lastDevice = 'keyboard';
       this.anyPressed = false;
       this.enabledMouse = true;
-      for (const a in KEYMAP) this.down[a] = false;
+      this.capture = null;
+      this.setBindings(DEFAULT_BINDS);
 
       window.addEventListener('keydown', (e) => {
         if (e.code === 'Tab' || e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
+        if (this.capture) {
+          // режим назначения клавиши: нажатие уходит в редактор управления, а не в игру
+          e.preventDefault();
+          if (e.repeat) return;
+          const cb = this.capture;
+          this.capture = null;
+          cb(e.code);
+          return;
+        }
         if (e.repeat) return;
         this.keys.add(e.code);
         this.queue.push(e.code);
@@ -1921,6 +2044,38 @@ window.G = window.G || {};
       el.addEventListener('contextmenu', (e) => e.preventDefault());
     }
 
+    // Применить пользовательскую раскладку
+    setBindings(b) {
+      this.binds = cloneBinds(b);
+      KEYMAP = {};
+      for (const a of BINDABLE) KEYMAP[a] = this.binds[a].filter(Boolean);
+      for (const a in FIXED) KEYMAP[a] = (KEYMAP[a] || []).concat(FIXED[a]);
+      KEYMAP.confirm = KEYMAP.jump.filter((c) => !FIXED.back.includes(c)).concat(FIXED.confirm);
+      KEYMAP.back = KEYMAP.attack.filter((c) => !FIXED.confirm.includes(c)).concat(FIXED.back);
+      codeToActions = {};
+      for (const a in KEYMAP) for (const c of KEYMAP[a]) (codeToActions[c] = codeToActions[c] || []).push(a);
+      for (const a in KEYMAP) if (this.down[a] === undefined) this.down[a] = false;
+    }
+    getBindings() {
+      return cloneBinds(this.binds);
+    }
+    defaultBindings() {
+      return cloneBinds(DEFAULT_BINDS);
+    }
+    keyName(code) {
+      return keyName(code);
+    }
+    // Подпись основной клавиши действия, например «Z»
+    label(action) {
+      const b = this.binds[action];
+      if (!b) return action === 'interact' ? keyName(this.binds.up[0]) : '?';
+      return keyName(b[0] || b[1]);
+    }
+    // Подставить текущие клавиши в текст: «{jump} — прыжок» → «Z — прыжок»
+    fmt(text) {
+      return String(text).replace(/\{(\w+)\}/g, (m, a) => (this.binds[a] ? this.label(a) : m));
+    }
+
     setVirtual(action, on) {
       if (on && !this.virtual[action]) this.queue.push('V:' + action);
       this.virtual[action] = on;
@@ -1931,6 +2086,7 @@ window.G = window.G || {};
       const prevDown = Object.assign({}, this.down);
       for (const a in KEYMAP) this.pressed[a] = false;
       this.anyPressed = false;
+      if (this.capture) this.queue.length = 0;
       // события нажатий за кадр
       for (const code of this.queue) {
         this.anyPressed = true;
@@ -1999,6 +2155,7 @@ window.G = window.G || {};
     }
 
     clearAll() {
+      this.capture = null;
       this.keys.clear();
       this.queue.length = 0;
       this.virtual = {};
@@ -2007,6 +2164,7 @@ window.G = window.G || {};
   }
 
   G.input = new Input();
+  G.BINDABLE = BINDABLE;
 })(window.G);
 
 </script>
@@ -4195,14 +4353,14 @@ void main(){
     LEVELS.push({
       name: 'Опушка Тумана', chapter: 0, theme: 'mist', map: b.rows(),
       signs: [
-        '← → — идти.  Z — прыжок (держите, чтобы взлететь выше).  X — удар.  C — рывок.  V — заклинание.  B — лечение.',
-        'Фонари — ваши убежища. Подойдите и нажмите ↑, чтобы зажечь и отдохнуть. После гибели вы вернётесь к последнему фонарю.',
+        '{left} {right} — идти.  {jump} — прыжок (держите, чтобы взлететь выше).  {attack} — удар.  {dash} — рывок.  {spell} — заклинание.  {heal} — лечение.  Esc — пауза и настройка клавиш.',
+        'Фонари — ваши убежища. Подойдите и нажмите {up}, чтобы зажечь и отдохнуть. После гибели вы вернётесь к последнему фонарю.',
         'Чёрная вода обжигает. Падение в неё отнимет здоровье и вернёт вас на край.',
-        'X — удар.  ↑ + X — удар вверх.  ↓ + X в прыжке — удар вниз.',
+        '{attack} — удар.  {up} + {attack} — удар вверх.  {down} + {attack} в прыжке — удар вниз.',
         'Удар вниз по врагу или шипам подбрасывает вас вверх. Используйте это!',
-        'C — рывок. Во время рывка вы неуязвимы. Прыжок Z, затем рывок C — так перелетают широкие пропасти.',
-        'B — фляга света (лечение).  V — Пламя души: удары по врагам копят душу, заряд стоит 33.  ↑ + V — световой столп.',
-        'I — снаряжение. Оружие и броню ищите в сундуках и у торговцев. Каждое оружие ощущается по-своему.',
+        '{dash} — рывок. Во время рывка вы неуязвимы. Прыжок {jump}, затем рывок {dash} — так перелетают широкие пропасти.',
+        '{heal} — фляга света (лечение).  {spell} — Пламя души: удары по врагам копят душу, заряд стоит 33.  {up} + {spell} — световой столп.',
+        '{inventory} — снаряжение. Оружие и броню ищите в сундуках и у торговцев. Каждое оружие ощущается по-своему.',
       ],
       chests: ['w:daggers', 'sparks:80'],
     });
@@ -4304,7 +4462,7 @@ void main(){
     b.m('L103,19 o108,19 i112,19 i118,19 h124,13 j150,8 g156,8 C165,17 h172,12 o180,17 E191,17');
     LEVELS.push({
       name: 'Пепельные Врата', chapter: 1, theme: 'gates', map: b.rows(),
-      signs: ['Крылья мотылька: нажмите Z ещё раз в воздухе. Стены цитадели высоки.'],
+      signs: ['Крылья мотылька: нажмите {jump} ещё раз в воздухе. Стены цитадели высоки.'],
       chests: ['w:thunder', 'sparks:300'],
     });
   }
@@ -10169,6 +10327,10 @@ void main(){
         return;
       }
       if (!top) return;
+      if (this.capturing) {
+        inp.consume();
+        return;
+      }
       const p = inp.pressed;
       if (top.onFrame) top.onFrame(dt);
       let dir = null;
@@ -10298,6 +10460,7 @@ void main(){
       if (best) this.setFocus(best);
     }
     activate(e) {
+      if (this.captureCancel) this.captureCancel();
       if (!e || e.classList.contains('disabled')) {
         G.sound.deny();
         return;
@@ -10408,30 +10571,130 @@ void main(){
       this.push({ el: s, closeOnPause: true });
     }
 
-    // ---------- управление ----------
+    // ---------- управление (переназначение клавиш) ----------
     openControls() {
-      const rows = [
-        ['Движение', '← →'],
-        ['Прыжок (держать — выше)', 'Z'],
-        ['Удар', 'X'],
-        ['Удар вверх / вниз', '↑ + X · ↓ + X в прыжке'],
-        ['Рывок (неуязвимость)', 'C'],
-        ['Заклинание (с ↑ — столп)', 'V'],
-        ['Фляга лечения', 'B'],
-        ['Взаимодействие', '↑'],
-        ['Спрыгнуть с платформы', '↓ + Z'],
-        ['Снаряжение', 'I · Tab'],
-        ['Пауза', 'Esc'],
-        ['В меню: выбрать / назад', 'Z / X'],
-        ['Геймпад', 'A прыжок · X удар · B рывок · Y магия · LB фляга'],
-      ];
+      const g = this.g, inp = G.input;
+      const NAMES = {
+        left: 'Влево', right: 'Вправо', up: 'Вверх · взаимодействие', down: 'Вниз · спрыгнуть',
+        jump: 'Прыжок · в меню «выбрать»', attack: 'Удар · в меню «назад»', dash: 'Рывок', spell: 'Заклинание',
+        heal: 'Фляга лечения', inventory: 'Снаряжение', pause: 'Пауза',
+      };
+      let binds = inp.getBindings();
       const s = this.screen(
         'controls',
-        `<div class="panel"><h1>Управление</h1><div class="ctable">${rows.map((r) => `<div class="cr"><span>${esc(r[0])}</span><kbd>${esc(r[1])}</kbd></div>`).join('')}</div>
-        <p class="note">Левая рука — на Z X C V B, правая — на стрелках. Клавиши работают в любой раскладке; WASD, Пробел и J тоже работают. Подбивай врагов ударом вниз, чтобы отскакивать от них и шипов.</p><div class="row"></div></div>`
+        `<div class="panel keys-panel"><h1>Управление</h1>
+          <div class="kb-cols"><div class="kb-head"><span>Действие</span><span>Клавиша</span><span>Запасная</span></div><div class="kb-head"><span>Действие</span><span>Клавиша</span><span>Запасная</span></div></div>
+          <div class="kb-list"></div>
+          <p class="note kb-note"></p>
+          <div class="row"></div></div>`
       );
-      $('.row', s).appendChild(this.btn('Назад', () => this.back()));
-      this.push({ el: s });
+      const list = $('.kb-list', s), note = $('.kb-note', s);
+      const baseNote = () =>
+        inp.fmt('Выберите клавишу и нажмите новую. Backspace — очистить запасную, Esc — отмена. Esc всегда открывает паузу, Enter всегда подтверждает. Геймпад: A прыжок, X удар, B рывок, Y магия, LB фляга.');
+      const setNote = (t, warn) => {
+        note.textContent = t || baseNote();
+        note.classList.toggle('warn', !!warn);
+      };
+      const apply = () => {
+        inp.setBindings(binds);
+        g.settings.keys = inp.getBindings();
+        G.store.set('lastLamplighter.settings.v1', g.settings);
+        this.cache.prompt = this.cache.sign = null;
+      };
+      const render = () => {
+        list.innerHTML = '';
+        for (const a of G.BINDABLE) {
+          const row = el('div', 'kb-row');
+          row.appendChild(el('span', 'kb-name', esc(NAMES[a])));
+          for (let i = 0; i < 2; i++) {
+            const b = el('button', 'mi kb' + (binds[a][i] ? '' : ' empty'));
+            b.type = 'button';
+            b.tabIndex = -1;
+            b.dataset.a = a;
+            b.dataset.i = i;
+            b.textContent = binds[a][i] ? inp.keyName(binds[a][i]) : '—';
+            b._act = () => listen(b, a, i);
+            row.appendChild(b);
+          }
+          list.appendChild(row);
+        }
+      };
+      const refocus = (a, i) => {
+        const nb = list.querySelector(`[data-a="${a}"][data-i="${i}"]`);
+        if (nb) this.setFocus(nb, true);
+      };
+      const listen = (btn, a, i) => {
+        this.capturing = true;
+        btn.classList.add('listening');
+        btn.textContent = 'Нажмите…';
+        setNote(`Нажмите клавишу для действия «${NAMES[a]}».`);
+        inp.capture = (code) => {
+          this.capturing = false;
+          this.captureCancel = null;
+          if (code === 'Escape') {
+            setNote();
+          } else if (code === 'Backspace' || code === 'Delete') {
+            const other = binds[a][1 - i];
+            if (a !== 'pause' && !other) {
+              G.sound.deny();
+              setNote(`У действия «${NAMES[a]}» должна остаться хотя бы одна клавиша.`, true);
+            } else {
+              binds[a][i] = '';
+              if (!binds[a][0]) binds[a] = [binds[a][1], ''];
+              apply();
+              G.sound.menuBack();
+              setNote();
+            }
+          } else {
+            const old = binds[a][i];
+            let conflict = null;
+            for (const a2 of G.BINDABLE)
+              for (let i2 = 0; i2 < 2; i2++) if (binds[a2][i2] === code && !(a2 === a && i2 === i)) conflict = [a2, i2];
+            if (conflict && conflict[0] !== a && !old && a2Empty(conflict)) {
+              G.sound.deny();
+              setNote(`Клавиша ${inp.keyName(code)} — единственная для «${NAMES[conflict[0]]}». Сначала назначьте ему другую.`, true);
+            } else {
+              if (conflict) {
+                binds[conflict[0]][conflict[1]] = old;
+                if (!binds[conflict[0]][0]) binds[conflict[0]] = [binds[conflict[0]][1], ''];
+              }
+              binds[a][i] = code;
+              apply();
+              G.sound.menuSelect();
+              setNote(conflict && conflict[0] !== a ? `Клавиша ${inp.keyName(code)} переназначена: у «${NAMES[conflict[0]]}» теперь ${old ? inp.keyName(old) : 'другая клавиша'}.` : '');
+            }
+          }
+          render();
+          refocus(a, Math.min(i, binds[a][1] || i === 0 ? i : 0));
+        };
+        this.captureCancel = () => {
+          inp.capture = null;
+          this.capturing = false;
+          this.captureCancel = null;
+          render();
+          setNote();
+        };
+      };
+      const a2Empty = ([a2, i2]) => !binds[a2][1 - i2];
+      render();
+      setNote();
+      const row = $('.row', s);
+      row.appendChild(
+        this.btn('Сбросить', () => {
+          binds = inp.defaultBindings();
+          apply();
+          render();
+          setNote('Восстановлена раскладка по умолчанию: стрелки и Z X C V B.');
+        })
+      );
+      row.appendChild(this.btn('Назад', () => this.back()));
+      this.push({
+        el: s,
+        focus: list.querySelector('.kb'),
+        onClose: () => {
+          if (this.captureCancel) this.captureCancel();
+        },
+      });
     }
 
     // ---------- настройки ----------
@@ -10491,7 +10754,7 @@ void main(){
             <div class="inv-left scroll"><div class="grid"></div><div class="inv-count"></div></div>
             <div class="inv-right"></div>
           </div>
-          <div class="inv-foot"><span>Z — экипировать</span><span>X — закрыть</span></div>
+          <div class="inv-foot"><span>${G.input.fmt('{jump}')} — экипировать</span><span>${G.input.fmt('{attack}')} — закрыть</span></div>
         </div>`
       );
       const tabs = $('.tabs', s);
@@ -10650,7 +10913,7 @@ void main(){
         `<div class="panel wide">
           <div class="shop-head"><div><h1>Торговка Мойра</h1><p class="quote"></p></div><div class="purse"><span class="spark-ico"></span><b></b></div></div>
           <div class="inv-body"><div class="inv-left scroll"><div class="list"></div></div><div class="inv-right"></div></div>
-          <div class="inv-foot"><span>Z — купить</span><span>X — уйти</span></div>
+          <div class="inv-foot"><span>${G.input.fmt('{jump}')} — купить</span><span>${G.input.fmt('{attack}')} — уйти</span></div>
         </div>`
       );
       const quotes = [
@@ -10901,6 +11164,7 @@ void main(){
         if (this.cache.prompt !== p.text) {
           this.cache.prompt = p.text;
           $('.ptext', this.promptEl).textContent = p.text;
+          $('.key', this.promptEl).textContent = G.input.label('up');
         }
         this.promptPos = p;
       }
@@ -10911,7 +11175,7 @@ void main(){
       if (show) {
         if (this.cache.sign !== s.text) {
           this.cache.sign = s.text;
-          this.signEl.textContent = s.text;
+          this.signEl.textContent = G.input.fmt(s.text);
         }
         this.signPos = s;
       }
@@ -11089,6 +11353,7 @@ void main(){
       }
       G.input.bindMouse(this.stage);
       this.settings = Object.assign({ music: 0.55, sfx: 0.8, shake: true, quality: 2 }, G.store.get(SET_KEY) || {});
+      if (this.settings.keys) G.input.setBindings(this.settings.keys);
       this.particles = new G.Particles();
       this.enemies = [];
       this.projectiles = [];
@@ -11719,19 +11984,19 @@ void main(){
         const id = item.slice(2);
         if (!s.weapons.includes(id)) s.weapons.push(id);
         const w = G.WEAPONS[id];
-        toast = { title: 'Новое оружие', text: w.name, sub: w.specialText || 'Нажмите I, чтобы надеть', icon: gfx.weaponIcon(id) };
+        toast = { title: 'Новое оружие', text: w.name, sub: w.specialText || G.input.fmt('Нажмите {inventory}, чтобы надеть'), icon: gfx.weaponIcon(id) };
       } else if (item.startsWith('a:')) {
         const id = item.slice(2);
         if (!s.armors.includes(id)) s.armors.push(id);
         const a = G.ARMORS[id];
-        toast = { title: 'Новая броня', text: a.name, sub: a.specialText || 'Нажмите I, чтобы надеть', icon: gfx.armorIcon(id) };
+        toast = { title: 'Новая броня', text: a.name, sub: a.specialText || G.input.fmt('Нажмите {inventory}, чтобы надеть'), icon: gfx.armorIcon(id) };
       } else if (item === 'flask') {
         s.flasksMax++;
         this.player.flasks++;
         toast = { title: 'Осколок склянки', text: 'Фляг света: ' + s.flasksMax, sub: 'На одну флягу лечения больше', icon: gfx.miscIcon('flask') };
       } else if (item === 'double') {
         s.abilities.double = true;
-        toast = { title: 'Крылья мотылька', text: 'Двойной прыжок', sub: 'Нажмите прыжок в воздухе', icon: gfx.miscIcon('wings') };
+        toast = { title: 'Крылья мотылька', text: 'Двойной прыжок', sub: G.input.fmt('Нажмите {jump} в воздухе'), icon: gfx.miscIcon('wings') };
       } else if (item.startsWith('sparks:')) {
         const n = parseInt(item.slice(7), 10);
         this.dropSparks(this.player.cx, this.player.y - 10, n);

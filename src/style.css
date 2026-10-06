@@ -1327,3 +1327,87 @@ kbd {
     animation: none;
   }
 }
+
+/* ---------- переназначение клавиш ---------- */
+.keys-panel {
+  width: 54em;
+  padding-top: 1.1em;
+}
+.keys-panel h1 {
+  margin-bottom: 0.4em;
+}
+.kb-cols,
+.kb-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 2.2em;
+}
+.kb-list {
+  grid-auto-flow: column;
+  grid-template-rows: repeat(6, auto);
+  padding: 0 0.3em;
+}
+.kb-head,
+.kb-row {
+  display: grid;
+  grid-template-columns: 1fr 5.6em 5.6em;
+  gap: 0.5em;
+  align-items: center;
+}
+.kb-head {
+  font-size: 0.68em;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dim);
+  padding: 0 0.45em 0.4em;
+}
+.kb-head span:not(:first-child) {
+  text-align: center;
+}
+.kb-row {
+  padding: 0.14em 0;
+  border-bottom: 0.06em solid rgba(255, 255, 255, 0.05);
+}
+.kb-name {
+  font-size: 0.88em;
+  min-width: 0;
+}
+.mi.kb {
+  font-family: var(--f-ui);
+  font-size: 0.9em;
+  font-weight: 700;
+  text-align: center;
+  padding: 0.3em 0.4em;
+  border: 0.06em solid rgba(107, 93, 67, 0.55);
+  color: var(--gold);
+  background: rgba(8, 9, 13, 0.6);
+}
+.mi.kb::before {
+  display: none;
+}
+.mi.kb.focus {
+  transform: none;
+  border-color: var(--ember);
+  color: var(--bone);
+  box-shadow: inset 0 0 0.8em rgba(242, 166, 90, 0.25);
+}
+.mi.kb.empty {
+  color: var(--dim);
+}
+.mi.kb.listening {
+  color: var(--ember);
+  border-color: var(--ember);
+  animation: pulse 1.1s ease-in-out infinite;
+}
+.kb-note {
+  min-height: 2.9em;
+  margin: 0.8em auto 0;
+  font-size: 0.8em;
+}
+.kb-note.warn {
+  color: var(--bad);
+}
+.keys-panel .kb-note {
+  margin: 0.9em auto 0;
+  max-width: 46em;
+}
