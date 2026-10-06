@@ -438,7 +438,7 @@
     },
     grove: {
       bpm: 74, root: 45, scale: 'dorian', prog: [0, 6, 3, 4], bars: 2,
-      pad: { type: 'sawtooth', cutoff: 800, vol: 0.035, oct: 24 }, arp: { prob: 0.5, vol: 0.045, oct: 36, every: 2 },
+      pad: { type: 'sawtooth', cutoff: 800, vol: 0.046, oct: 24 }, arp: { prob: 0.5, vol: 0.055, oct: 36, every: 2 },
       bells: { prob: 0.08, vol: 0.035, oct: 36 }, drone: 0.05,
     },
     cave: {
@@ -448,7 +448,7 @@
     },
     citadel: {
       bpm: 82, root: 49, scale: 'harmonic', prog: [0, 5, 3, 4], bars: 2,
-      pad: { type: 'sawtooth', cutoff: 760, vol: 0.035, oct: 12 }, arp: { prob: 0.35, vol: 0.04, oct: 24, every: 2 },
+      pad: { type: 'sawtooth', cutoff: 760, vol: 0.045, oct: 12 }, arp: { prob: 0.35, vol: 0.05, oct: 24, every: 2 },
       bass: { pat: 'x...............', vol: 0.08, len: 3.5 }, toll: 0.05,
       drums: { kick: 'x.......x.......', vol: 0.18 }, drone: 0.04,
     },

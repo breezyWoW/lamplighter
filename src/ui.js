@@ -344,7 +344,7 @@
           <div class="logo-sub">Две главы · два великих врага · один фонарь</div>
         </div>
         <nav class="menu title-menu"></nav>
-        <div class="press">Нажмите любую клавишу</div>
+        <div class="press">Кликните или нажмите любую клавишу</div>
         <div class="foot">${this.g.post.ok ? '' : 'WebGL недоступен — постобработка упрощена · '}Клавиатура, мышь, геймпад и сенсор</div>`
       );
       this.titleEl = s;

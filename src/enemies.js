@@ -314,7 +314,7 @@
       x.translate(this.cx, this.cy);
       x.scale(this.facing, 1);
       const flap = 0.35 + Math.abs(Math.sin(this.t * (this.state === 'swoop' ? 26 : 16))) * 0.65;
-      const wc = this.col(this.g.world.theme.chapter === 0 ? '#2c3a3e' : '#3a2a26');
+      const wc = this.col(this.g.world.theme.chapter === 0 ? '#4f6a70' : '#6a4a40');
       for (const s of [-1, 1]) {
         x.save();
         x.scale(1, s === -1 ? flap : flap * 0.8);
@@ -326,7 +326,7 @@
         x.fill();
         x.restore();
       }
-      x.fillStyle = this.col('#1a1614');
+      x.fillStyle = this.col('#2e2824');
       x.beginPath();
       x.ellipse(0, 2, 6, 9, 0.2, 0, U.TAU);
       x.fill();

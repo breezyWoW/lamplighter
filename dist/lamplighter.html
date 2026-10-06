@@ -1217,8 +1217,8 @@ kbd {
   background: rgba(8, 9, 13, 0.4);
   color: rgba(236, 229, 211, 0.85);
   border-radius: 50%;
-  font: 600 0.8em var(--f-ui);
-  width: 3.6em;
+  font: 600 0.68em var(--f-ui);
+  width: 4.2em;
   height: 3.6em;
   display: grid;
   place-items: center;
@@ -1227,15 +1227,16 @@ kbd {
 .tb.on {
   background: rgba(242, 166, 90, 0.35);
 }
-.tpad .t-left { left: 1.5em; bottom: 3.2em; }
-.tpad .t-right { left: 6.6em; bottom: 3.2em; }
-.tpad .t-up { left: 4.05em; bottom: 6.3em; width: 3em; height: 3em; }
-.tpad .t-down { left: 4.05em; bottom: 0.6em; width: 3em; height: 3em; }
-.tact .t-jump { right: 1.4em; bottom: 1.4em; width: 4.4em; height: 4.4em; }
-.tact .t-atk { right: 6.4em; bottom: 1.6em; width: 4em; height: 4em; }
-.tact .t-dash { right: 1.6em; bottom: 6.4em; }
-.tact .t-spell { right: 6.2em; bottom: 6.6em; }
-.tact .t-heal { right: 10.6em; bottom: 2em; }
+.tb { height: 4.2em; }
+.tpad .t-left { left: 1.8em; bottom: 3.8em; }
+.tpad .t-right { left: 7.8em; bottom: 3.8em; }
+.tpad .t-up { left: 4.8em; bottom: 7.6em; width: 3.6em; height: 3.6em; }
+.tpad .t-down { left: 4.8em; bottom: 0.6em; width: 3.6em; height: 3.6em; }
+.tact .t-jump { right: 1.6em; bottom: 1.6em; width: 5.2em; height: 5.2em; }
+.tact .t-atk { right: 8em; bottom: 1.8em; width: 4.8em; height: 4.8em; }
+.tact .t-dash { right: 1.8em; bottom: 8em; }
+.tact .t-spell { right: 7.8em; bottom: 8.2em; }
+.tact .t-heal { right: 14em; bottom: 2.2em; }
 .ttop .tb { width: auto; height: 2em; border-radius: 0.3em; padding: 0 0.8em; top: 1em; }
 .ttop .t-pause { right: 1em; }
 .ttop .t-inv { right: 5.6em; }
@@ -2448,7 +2449,7 @@ window.G = window.G || {};
     },
     grove: {
       bpm: 74, root: 45, scale: 'dorian', prog: [0, 6, 3, 4], bars: 2,
-      pad: { type: 'sawtooth', cutoff: 800, vol: 0.035, oct: 24 }, arp: { prob: 0.5, vol: 0.045, oct: 36, every: 2 },
+      pad: { type: 'sawtooth', cutoff: 800, vol: 0.046, oct: 24 }, arp: { prob: 0.5, vol: 0.055, oct: 36, every: 2 },
       bells: { prob: 0.08, vol: 0.035, oct: 36 }, drone: 0.05,
     },
     cave: {
@@ -2458,7 +2459,7 @@ window.G = window.G || {};
     },
     citadel: {
       bpm: 82, root: 49, scale: 'harmonic', prog: [0, 5, 3, 4], bars: 2,
-      pad: { type: 'sawtooth', cutoff: 760, vol: 0.035, oct: 12 }, arp: { prob: 0.35, vol: 0.04, oct: 24, every: 2 },
+      pad: { type: 'sawtooth', cutoff: 760, vol: 0.045, oct: 12 }, arp: { prob: 0.35, vol: 0.05, oct: 24, every: 2 },
       bass: { pat: 'x...............', vol: 0.08, len: 3.5 }, toll: 0.05,
       drums: { kick: 'x.......x.......', vol: 0.18 }, drone: 0.04,
     },
@@ -6022,7 +6023,7 @@ void main(){
       } else {
         a0 = -0.6; a1 = 2.5;
       }
-      if (thrust) {
+      if (thrust || w.kind === 'whip') {
         const base = dir === 'side' ? 0 : dir === 'up' ? -Math.PI / 2 : Math.PI / 2;
         a0 = base;
         a1 = base;
@@ -6427,7 +6428,13 @@ void main(){
         x.closePath();
         x.fill();
       } else {
-        const a0 = s.a0, a1 = U.lerp(s.a0, s.a1, reveal);
+        // дуга рисуется только перед героем — там же, где бьёт удар
+        let sa0 = s.a0, sa1 = s.a1;
+        if (s.dir === 'side') {
+          sa0 = U.clamp(sa0, -1.35, 1.1);
+          sa1 = U.clamp(sa1, -1.35, 1.1);
+        }
+        const a0 = sa0, a1 = U.lerp(sa0, sa1, reveal);
         const R = s.reach * 0.95 + 4;
         const thick = s.arc * 0.42 + (s.heavy ? 8 : 0);
         const N = 18;
@@ -6791,7 +6798,7 @@ void main(){
       x.translate(this.cx, this.cy);
       x.scale(this.facing, 1);
       const flap = 0.35 + Math.abs(Math.sin(this.t * (this.state === 'swoop' ? 26 : 16))) * 0.65;
-      const wc = this.col(this.g.world.theme.chapter === 0 ? '#2c3a3e' : '#3a2a26');
+      const wc = this.col(this.g.world.theme.chapter === 0 ? '#4f6a70' : '#6a4a40');
       for (const s of [-1, 1]) {
         x.save();
         x.scale(1, s === -1 ? flap : flap * 0.8);
@@ -6803,7 +6810,7 @@ void main(){
         x.fill();
         x.restore();
       }
-      x.fillStyle = this.col('#1a1614');
+      x.fillStyle = this.col('#2e2824');
       x.beginPath();
       x.ellipse(0, 2, 6, 9, 0.2, 0, U.TAU);
       x.fill();
@@ -8508,7 +8515,7 @@ void main(){
   // ======================= ХРАНИТЕЛЬ КОРНЕЙ =======================
   class RootWarden extends Boss {
     constructor(g, x, floorY, arena) {
-      super(g, x, floorY, arena, 84, 104, 1000, 26);
+      super(g, x, floorY, arena, 84, 104, 850, 26);
       this.name = 'Хранитель Корней';
       this.title = 'Страж Сумрачной Рощи';
       this.blood = '#a8f0d8';
@@ -8889,7 +8896,7 @@ void main(){
   // ======================= ПЕПЕЛЬНЫЙ КОРОЛЬ =======================
   class AshKing extends Boss {
     constructor(g, x, floorY, arena) {
-      super(g, x, floorY, arena, 52, 120, 1650, 30);
+      super(g, x, floorY, arena, 52, 120, 1500, 30);
       this.name = 'Пепельный Король';
       this.title = 'Тот, кто украл рассвет';
       this.blood = '#ffb070';
@@ -10327,7 +10334,7 @@ void main(){
           <div class="logo-sub">Две главы · два великих врага · один фонарь</div>
         </div>
         <nav class="menu title-menu"></nav>
-        <div class="press">Нажмите любую клавишу</div>
+        <div class="press">Кликните или нажмите любую клавишу</div>
         <div class="foot">${this.g.post.ok ? '' : 'WebGL недоступен — постобработка упрощена · '}Клавиатура, мышь, геймпад и сенсор</div>`
       );
       this.titleEl = s;
@@ -11935,7 +11942,8 @@ void main(){
         const L = this.bg[i];
         let ox = -((camX * L.par) % L.W);
         if (ox > 0) ox -= L.W;
-        const y = VH - L.H + (maxY - camY) * L.par * 0.55;
+        ox = Math.round(ox * S) / S;
+        const y = Math.round((VH - L.H + (maxY - camY) * L.par * 0.55) * S) / S;
         for (let xx = ox; xx < VW; xx += L.W) ctx.drawImage(L.canvas, xx, y, L.W, L.H);
         if (i === 1) this.drawMist(ctx, camX, camY, t, 0.25, 0.5);
       }
@@ -11947,7 +11955,8 @@ void main(){
         if (!L.glow) continue;
         let ox = -((camX * L.par) % L.W);
         if (ox > 0) ox -= L.W;
-        const y = VH - L.H + (maxY - camY) * L.par * 0.55;
+        ox = Math.round(ox * S) / S;
+        const y = Math.round((VH - L.H + (maxY - camY) * L.par * 0.55) * S) / S;
         for (let xx = ox; xx < VW; xx += L.W) ctx.drawImage(L.glow, xx, y, L.W, L.H);
       }
       ctx.restore();

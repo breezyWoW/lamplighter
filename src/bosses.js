@@ -170,7 +170,7 @@
   // ======================= ХРАНИТЕЛЬ КОРНЕЙ =======================
   class RootWarden extends Boss {
     constructor(g, x, floorY, arena) {
-      super(g, x, floorY, arena, 84, 104, 1000, 26);
+      super(g, x, floorY, arena, 84, 104, 850, 26);
       this.name = 'Хранитель Корней';
       this.title = 'Страж Сумрачной Рощи';
       this.blood = '#a8f0d8';
@@ -551,7 +551,7 @@
   // ======================= ПЕПЕЛЬНЫЙ КОРОЛЬ =======================
   class AshKing extends Boss {
     constructor(g, x, floorY, arena) {
-      super(g, x, floorY, arena, 52, 120, 1650, 30);
+      super(g, x, floorY, arena, 52, 120, 1500, 30);
       this.name = 'Пепельный Король';
       this.title = 'Тот, кто украл рассвет';
       this.blood = '#ffb070';

@@ -685,7 +685,7 @@
       } else {
         a0 = -0.6; a1 = 2.5;
       }
-      if (thrust) {
+      if (thrust || w.kind === 'whip') {
         const base = dir === 'side' ? 0 : dir === 'up' ? -Math.PI / 2 : Math.PI / 2;
         a0 = base;
         a1 = base;
@@ -1090,7 +1090,13 @@
         x.closePath();
         x.fill();
       } else {
-        const a0 = s.a0, a1 = U.lerp(s.a0, s.a1, reveal);
+        // дуга рисуется только перед героем — там же, где бьёт удар
+        let sa0 = s.a0, sa1 = s.a1;
+        if (s.dir === 'side') {
+          sa0 = U.clamp(sa0, -1.35, 1.1);
+          sa1 = U.clamp(sa1, -1.35, 1.1);
+        }
+        const a0 = sa0, a1 = U.lerp(sa0, sa1, reveal);
         const R = s.reach * 0.95 + 4;
         const thick = s.arc * 0.42 + (s.heavy ? 8 : 0);
         const N = 18;

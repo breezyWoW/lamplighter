@@ -1207,8 +1207,8 @@ kbd {
   background: rgba(8, 9, 13, 0.4);
   color: rgba(236, 229, 211, 0.85);
   border-radius: 50%;
-  font: 600 0.8em var(--f-ui);
-  width: 3.6em;
+  font: 600 0.68em var(--f-ui);
+  width: 4.2em;
   height: 3.6em;
   display: grid;
   place-items: center;
@@ -1217,15 +1217,16 @@ kbd {
 .tb.on {
   background: rgba(242, 166, 90, 0.35);
 }
-.tpad .t-left { left: 1.5em; bottom: 3.2em; }
-.tpad .t-right { left: 6.6em; bottom: 3.2em; }
-.tpad .t-up { left: 4.05em; bottom: 6.3em; width: 3em; height: 3em; }
-.tpad .t-down { left: 4.05em; bottom: 0.6em; width: 3em; height: 3em; }
-.tact .t-jump { right: 1.4em; bottom: 1.4em; width: 4.4em; height: 4.4em; }
-.tact .t-atk { right: 6.4em; bottom: 1.6em; width: 4em; height: 4em; }
-.tact .t-dash { right: 1.6em; bottom: 6.4em; }
-.tact .t-spell { right: 6.2em; bottom: 6.6em; }
-.tact .t-heal { right: 10.6em; bottom: 2em; }
+.tb { height: 4.2em; }
+.tpad .t-left { left: 1.8em; bottom: 3.8em; }
+.tpad .t-right { left: 7.8em; bottom: 3.8em; }
+.tpad .t-up { left: 4.8em; bottom: 7.6em; width: 3.6em; height: 3.6em; }
+.tpad .t-down { left: 4.8em; bottom: 0.6em; width: 3.6em; height: 3.6em; }
+.tact .t-jump { right: 1.6em; bottom: 1.6em; width: 5.2em; height: 5.2em; }
+.tact .t-atk { right: 8em; bottom: 1.8em; width: 4.8em; height: 4.8em; }
+.tact .t-dash { right: 1.8em; bottom: 8em; }
+.tact .t-spell { right: 7.8em; bottom: 8.2em; }
+.tact .t-heal { right: 14em; bottom: 2.2em; }
 .ttop .tb { width: auto; height: 2em; border-radius: 0.3em; padding: 0 0.8em; top: 1em; }
 .ttop .t-pause { right: 1em; }
 .ttop .t-inv { right: 5.6em; }

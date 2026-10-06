@@ -918,7 +918,8 @@
         const L = this.bg[i];
         let ox = -((camX * L.par) % L.W);
         if (ox > 0) ox -= L.W;
-        const y = VH - L.H + (maxY - camY) * L.par * 0.55;
+        ox = Math.round(ox * S) / S;
+        const y = Math.round((VH - L.H + (maxY - camY) * L.par * 0.55) * S) / S;
         for (let xx = ox; xx < VW; xx += L.W) ctx.drawImage(L.canvas, xx, y, L.W, L.H);
         if (i === 1) this.drawMist(ctx, camX, camY, t, 0.25, 0.5);
       }
@@ -930,7 +931,8 @@
         if (!L.glow) continue;
         let ox = -((camX * L.par) % L.W);
         if (ox > 0) ox -= L.W;
-        const y = VH - L.H + (maxY - camY) * L.par * 0.55;
+        ox = Math.round(ox * S) / S;
+        const y = Math.round((VH - L.H + (maxY - camY) * L.par * 0.55) * S) / S;
         for (let xx = ox; xx < VW; xx += L.W) ctx.drawImage(L.glow, xx, y, L.W, L.H);
       }
       ctx.restore();
