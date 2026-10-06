@@ -304,8 +304,9 @@
     // фонарь
     const la = o.lant || 0;
     const lx = -7 + Math.sin(la) * 6, ly = -17 + by + Math.cos(la) * 6 + 4.5;
-    gfx.drawGlow(x, lx, ly, 22 * fl, '#ffb04a', 0.55);
-    gfx.drawGlow(x, lx, ly, 7, '#fff0c0', 0.9);
+    const lk = 1 - (o.lanternDim || 0) * 0.92;
+    gfx.drawGlow(x, lx, ly, 22 * fl, '#ffb04a', 0.55 * lk);
+    gfx.drawGlow(x, lx, ly, 7, '#fff0c0', 0.9 * lk);
     if (look.extra === 'crescent') gfx.drawGlow(x, hx - 1, hy - 9.5, 9, look.trim, 0.6);
     if (look.extra === 'crown') gfx.drawGlow(x, hx, hy - 9, 10, '#ffc861', 0.7);
     if (look.extra === 'antlers') {
@@ -985,6 +986,7 @@
         look: this.armor.look, t: this.t, pose, runPhase: this.runPhase, vy: this.vy, fwd: this.vx * this.facing,
         hood: this.hood, lant: this.lant, weapon: w, weaponMode, wAngle, wExt, wProg,
         crouch: this.healT > 0 ? 4 : 0,
+        lanternDim: this.lanternDim || 0,
       };
     }
 
@@ -1133,7 +1135,7 @@
       if (!this.visible || (this.dead && this.deathT > 1.2)) return;
       const fl = 0.9 + Math.sin(this.t * 13) * 0.05 + Math.sin(this.t * 7.3) * 0.05;
       const a = this.dead ? Math.max(0, 1 - this.deathT) : 1;
-      g.addLight(this.cx - this.facing * 6, this.cy, 230 * fl, '#ffd9a0', 0.95 * a);
+      g.addLight(this.cx - this.facing * 6, this.cy, 230 * fl * (1 - (this.lanternDim || 0) * 0.6), '#ffd9a0', 0.95 * a);
       if (this.healT > 0) g.addLight(this.cx, this.cy, 160, '#ffcf6a', 0.6);
       if (this.slash) g.addLight(this.cx + this.facing * 30, this.cy, 120, this.slash.color, 0.35);
     }

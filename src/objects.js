@@ -608,14 +608,14 @@
       this.litT = 0;
     }
     get interactive() {
-      return !this.lit && !this.g.bossAlive() && this.g.bossDefeatedHere;
+      return !this.used && !this.lit && !this.g.bossAlive() && this.g.bossDefeatedHere;
     }
     get prompt() {
       return 'Зажечь Великий Фонарь';
     }
     interact() {
-      if (this.lit) return;
-      this.lit = true;
+      if (this.used || this.lit) return;
+      this.used = true;
       this.g.finale(this);
     }
     update(dt) {
@@ -648,14 +648,14 @@
     drawEmissive(x) {
       if (this.lit) {
         const k = Math.min(1, this.litT / 1.5);
-        gfx.drawGlow(x, this.x, this.y - 92, 120 + k * 300, '#ffcf6a', 0.4 + k * 0.4);
-        gfx.drawGlow(x, this.x, this.y - 92, 30, '#ffffff', 0.9);
+        gfx.drawGlow(x, this.x, this.y - 92, 90 + k * 130, '#ffb860', 0.32 + k * 0.2);
+        gfx.drawGlow(x, this.x, this.y - 92, 26, '#fff2d0', 0.8);
       } else {
         gfx.drawGlow(x, this.x, this.y - 92, 18, '#ff6a2a', 0.3 + Math.sin(this.t * 2) * 0.15);
       }
     }
     lights(g) {
-      if (this.lit) g.addLight(this.x, this.y - 92, 300 + Math.min(1, this.litT / 1.5) * 700, '#ffe0a0', 1);
+      if (this.lit) g.addLight(this.x, this.y - 92, 280 + Math.min(1, this.litT / 1.5) * 300, '#ffe0a0', 0.9);
       else g.addLight(this.x, this.y - 92, 90, '#ff6a2a', 0.4);
     }
   }

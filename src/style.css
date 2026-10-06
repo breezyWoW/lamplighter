@@ -1411,3 +1411,113 @@ kbd {
   margin: 0.9em auto 0;
   max-width: 46em;
 }
+
+/* ---------- финальная кат-сцена ---------- */
+#cine {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.cine-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 9%;
+  background: #000;
+  transition: transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.cine-bar.top {
+  top: 0;
+  transform: translateY(-100%);
+}
+.cine-bar.bottom {
+  bottom: 0;
+  height: 16.5%;
+  transform: translateY(100%);
+}
+#cine.on .cine-bar {
+  transform: translateY(0);
+}
+.cine-sub {
+  position: absolute;
+  left: 50%;
+  bottom: 1.6%;
+  height: 14%;
+  transform: translateX(-50%);
+  width: 52em;
+  max-width: 90%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+}
+.cine-lead {
+  font-family: var(--f-display);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 1.3em;
+  line-height: 1.2;
+  color: #f3d48a;
+  letter-spacing: 0.02em;
+  opacity: 0;
+}
+.cine-body {
+  margin-top: 0.25em;
+  font-family: var(--f-display);
+  font-weight: 500;
+  font-size: 1.12em;
+  line-height: 1.32;
+  color: var(--bone);
+  text-wrap: balance;
+  opacity: 0;
+}
+.cine-lead.show,
+.cine-body.show {
+  animation: cineIn 1.4s ease forwards;
+}
+.cine-title {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 1.6s ease;
+}
+.cine-title.show {
+  opacity: 1;
+}
+.ct-main {
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: 3.6em;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  text-align: center;
+  text-transform: uppercase;
+  background: linear-gradient(#fff4dc, #efc283 55%, #a8683a);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 0.35em rgba(255, 170, 80, 0.4));
+}
+.ct-sub {
+  font-family: var(--f-display);
+  font-style: italic;
+  font-size: 1.6em;
+  color: var(--gold);
+  letter-spacing: 0.3em;
+}
+.cine-skip {
+  position: absolute;
+  right: 1.6em;
+  top: 2.4%;
+  font-size: 0.72em;
+  letter-spacing: 0.08em;
+  color: rgba(236, 229, 211, 0.55);
+}
+@keyframes cineIn {
+  from { opacity: 0; transform: translateY(0.4em); filter: blur(3px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}

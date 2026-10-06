@@ -799,7 +799,11 @@
           }
           break;
       }
-      // плащ (верле)
+      this.updateCape(dt);
+    }
+
+    // плащ (верле) — вынесен отдельно, чтобы его можно было анимировать и в кат-сцене
+    updateCape(dt) {
       const ax = this.cx - this.facing * 10, ay = this.y + 30;
       const c = this.cape;
       c[0].x = ax;

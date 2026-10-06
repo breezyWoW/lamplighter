@@ -56,6 +56,12 @@
 <div id="banner" hidden><div class="bn-text"></div></div>
 <div id="bossintro" hidden><div class="bi-name"></div><div class="bi-title"></div></div>
 <div id="death" hidden><div class="d-text">ТЫ УГАС</div><div class="d-sub"></div></div>
+<div id="cine" hidden>
+  <div class="cine-bar top"></div><div class="cine-bar bottom"></div>
+  <div class="cine-sub"><div class="cine-lead"></div><div class="cine-body"></div></div>
+  <div class="cine-title"><div class="ct-main">Последний Фонарщик</div><div class="logo-rule"><span></span><i></i><span></span></div><div class="ct-sub">Конец</div></div>
+  <div class="cine-skip"></div>
+</div>
 <div id="screens"></div>
 <div id="fade"></div>`;
       this.hud = $('#hud', r);
@@ -67,6 +73,7 @@
       this.bannerEl = $('#banner', r);
       this.bossIntroEl = $('#bossintro', r);
       this.deathEl = $('#death', r);
+      this.cineEl = $('#cine', r);
       this.screens = $('#screens', r);
       this.fadeEl = $('#fade', r);
       this.fadeEl.style.opacity = '1';
@@ -373,6 +380,16 @@
           else this.beginPlay(true);
         })
       );
+      if (g.save.completed || g.save.ng > 0)
+        nav.appendChild(
+          this.btn('Вернуться к Трону Пепла', () =>
+            this.confirm(
+              'Вернуться к Трону Пепла?',
+              'Вы окажетесь у фонаря перед тронным залом со всем оружием, бронёй и прокачкой. Пепельный Король уже повержен — осталось зажечь Великий Фонарь и увидеть финал.',
+              () => this.beginRestore()
+            )
+          )
+        );
       if (g.save.completed) nav.appendChild(this.btn('Новая игра+', () => this.confirm('Начать Новую игру+?', 'Снаряжение и уровень сохранятся, враги станут сильнее.', () => this.beginPlay(true, true))));
       nav.appendChild(this.btn('Управление', () => this.openControls()));
       nav.appendChild(this.btn('Настройки', () => this.openSettings()));
@@ -380,6 +397,14 @@
       this.stack = [{ el: s, noBack: true }];
       this.setFocus(nav.querySelector('.mi'), true);
       this.syncHudVisibility();
+    }
+    beginRestore() {
+      this.closeAll();
+      if (this.titleEl) {
+        this.titleEl.remove();
+        this.titleEl = null;
+      }
+      this.g.restoreThrone();
     }
     beginPlay(fresh, ngPlus) {
       this.closeAll();
@@ -937,6 +962,7 @@
       );
       const nav = $('.menu', sc);
       nav.appendChild(this.btn('Новая игра+', () => this.beginPlay(true, true)));
+      nav.appendChild(this.btn('Финал ещё раз', () => this.g.replayCinema()));
       nav.appendChild(this.btn('Главное меню', () => {
         this.closeAll();
         this.g.toTitle();
@@ -946,6 +972,40 @@
     }
 
     // ---------- HUD ----------
+    // ---------- кат-сцена ----------
+    cineShow(on) {
+      const e = this.cineEl;
+      if (on) {
+        e.hidden = false;
+        e.classList.remove('on');
+        void e.offsetWidth;
+        e.classList.add('on');
+      } else {
+        e.classList.remove('on');
+        e.hidden = true;
+        this.cineLine('lead', '');
+        this.cineLine('body', '');
+        this.cineTitle(false);
+      }
+    }
+    cineLine(which, text) {
+      const e = $('.cine-' + which, this.cineEl);
+      e.textContent = text;
+      e.classList.remove('show');
+      if (text) {
+        void e.offsetWidth;
+        e.classList.add('show');
+      }
+    }
+    cineTitle(on) {
+      const e = $('.cine-title', this.cineEl);
+      e.classList.toggle('show', !!on);
+    }
+    cineSkip(text) {
+      const e = $('.cine-skip', this.cineEl);
+      if (e.textContent !== text) e.textContent = text;
+    }
+
     showHud(on) {
       this.hud.hidden = !on;
       if (!on) {

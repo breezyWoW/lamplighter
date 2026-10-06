@@ -40,6 +40,7 @@
     };
     if (keep) {
       for (const k of ['weapon', 'armor', 'weapons', 'armors', 'abilities', 'flasksMax', 'stats', 'sparks', 'deaths', 'kills', 'time']) s[k] = JSON.parse(JSON.stringify(keep[k]));
+      s.completed = keep.completed || 0;
     }
     return s;
   };
@@ -323,7 +324,12 @@
           this.ui.openInventory();
         }
       }
-      if (this.mode === 'play' || this.mode === 'dead' || this.mode === 'title' || this.mode === 'transition' || this.mode === 'ending') this.step(dt);
+      if (this.mode === 'cinema' || (this.mode === 'ending' && this.cinema)) {
+        this.cinema.update(dt);
+        this.realT = (this.realT || 0) + dt;
+        this.flash = Math.max(0, this.flash - dt * 1.5);
+        this.trauma = Math.max(0, this.trauma - dt * 1.6);
+      } else if (this.mode === 'play' || this.mode === 'dead' || this.mode === 'title' || this.mode === 'transition' || this.mode === 'ending') this.step(dt);
       else this.ui.updateHud();
     }
 
@@ -783,22 +789,43 @@
       this.boss = null;
     }
     finale(gl) {
-      G.sound.checkpoint();
-      G.sound.bossDeath();
       this.cutscene = true;
-      this.flash = 0.8;
-      this.shake(0.5);
-      G.music && G.music.play('ending');
-      for (let i = 0; i < 120; i++) {
-        const a = U.rand(0, U.TAU), sp = U.rand(60, 500);
-        this.particles.add({ x: gl.x, y: gl.y - 92, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: U.rand(1, 2.5), size: U.rand(2, 4), color: U.pick(['#ffe0a0', '#ffb347', '#ffffff']), type: 'glow', add: true, drag: 1.5 });
-      }
       this.save.completed = (this.save.completed || 0) + 1;
       this.persist();
-      this.later(3.8, () => {
-        this.mode = 'ending';
-        this.ui.showEnding();
-      });
+      this.ui.showHud(false);
+      this.ui.setPrompt(null);
+      this.ui.setSign(null);
+      this.ui.areaEl.hidden = true;
+      this.projectiles = [];
+      this.cinema = new G.Cinema(this, gl, 0);
+      this.mode = 'cinema';
+    }
+    // Кат-сцена закончилась или пропущена: поздравление поверх последнего кадра
+    onCinemaDone() {
+      this.mode = 'ending';
+      this.ui.showEnding();
+    }
+    // Повтор финала с экрана поздравления (без сцены в тронном зале)
+    replayCinema() {
+      this.ui.closeAll();
+      this.cinema = new G.Cinema(this, this.greatLantern || null, 1);
+      this.mode = 'cinema';
+    }
+    // Вернуться к Трону Пепла после победы над Королём, сохранив снаряжение и прокачку
+    restoreThrone() {
+      const s = this.save, idx = G.LEVELS.length - 1;
+      if (!s.completed && s.ng > 0) s.ng -= 1;
+      s.level = idx;
+      s.bosses.warden = true;
+      s.bosses.king = true;
+      s.abilities.double = true;
+      for (let i = 0; i < 2; i++) s.lit[idx + ':' + i] = true;
+      s.chests[idx + ':0'] = true;
+      s.lantern = { level: idx, idx: 1 };
+      s.shade = null;
+      this.persist();
+      this.computeStats();
+      this.startGame(false);
     }
     exitLevel() {
       if (this.mode !== 'play') return;
@@ -820,6 +847,7 @@
 
     // Начать игру (из меню)
     startGame(fresh, ngPlus) {
+      this.cinema = null;
       G.sound.init();
       G.sound.setVolumes(this.settings.music, this.settings.sfx);
       if (fresh) {
@@ -841,6 +869,8 @@
     }
     toTitle() {
       this.ui.fadeTo(1, 0.5, () => {
+        this.cinema = null;
+        this.ui.cineShow(false);
         this.loadLevel(Math.min(this.save.level, G.LEVELS.length - 1), 'start');
         this.mode = 'title';
         this.ui.showHud(false);
@@ -891,6 +921,15 @@
       ctx.setTransform(S, 0, 0, S, 0, 0);
       ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = 1;
+      const cine = (this.mode === 'cinema' || this.mode === 'ending') && this.cinema ? this.cinema : null;
+      if (cine && cine.painted()) {
+        cine.renderPaint(ctx);
+        const cf = cine.fx();
+        const fx = { time: this.realT || 0, bloom: 0.55, thresh: 0.62, ca: 0.0012, grain: 0.05, sat: cf.sat, flash: Math.min(1, this.flash), hurt: 0, vig: 1.1, desat: 0, tint: cf.tint };
+        if (this.post.ok) this.post.render(this.scene, fx);
+        else this.fallbackPost(ctx, fx);
+        return;
+      }
       let sx = 0, sy = 0;
       if (this.settings.shake && this.trauma > 0) {
         const k = this.trauma * this.trauma * 14;
@@ -983,6 +1022,10 @@
         time: this.realT || 0, bloom: 0.9, thresh: 0.5, ca: 0.0011 + this.caPulse, grain: this.settings.quality === 0 ? 0.02 : 0.045,
         sat: th.sat, flash: Math.min(1, this.flash), hurt: this.hurtPulse * 0.6, vig: 1.05, desat: this.desat * 0.85, tint: th.grade,
       };
+      if (cine) {
+        cine.overlay(ctx);
+        Object.assign(fx, cine.fx());
+      }
       if (this.post.ok) this.post.render(this.scene, fx);
       else this.fallbackPost(ctx, fx);
     }
