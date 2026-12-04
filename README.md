@@ -1,106 +1,115 @@
-# Последний Фонарщик
+# The Last Lamplighter
 
-2D souls-like в духе Hollow Knight со своей стилистикой. Вы — последний фонарщик, который должен вновь зажечь Великий Фонарь. Впереди две главы по пять уровней, в конце каждой ждёт великий враг.
+**[▶ Play in your browser](https://breezywow.github.io/lamplighter/)** · [Русская версия](README.ru.md)
 
-Вся графика, анимации, освещение, музыка и звуковые эффекты генерируются кодом. Внешних картинок и аудиофайлов нет, игра работает в любом современном браузере.
+A 2D souls-like inspired by Hollow Knight, with an art style of its own. You are the last lamplighter, and you must rekindle the Great Lantern. Two chapters of five levels each lie ahead, and each one ends with a great foe.
 
-## Как запустить
+All graphics, animation, lighting, music and sound effects are generated in code. There are no image or audio files, and the game runs in any modern browser.
 
-- **Один файл:** откройте `dist/lamplighter.html` двойным щелчком.
-- **Из исходников:** откройте `index.html`. Сборщик не нужен, скрипты подключаются напрямую.
-- После правок исходников пересоберите одиночный файл командой `node tools/build.mjs`.
+> The in-game text is currently in Russian. Menu names below are given in English with the original Russian label in parentheses.
 
-Прогресс сохраняется в браузере: у фонарей, при переходе между уровнями и после побед над боссами.
+## How to run
 
-## Управление
+- **Online:** open [breezywow.github.io/lamplighter](https://breezywow.github.io/lamplighter/).
+- **Single file:** double-click `dist/lamplighter.html`.
+- **From source:** open `index.html`. No build step is needed; scripts are loaded directly.
+- After editing the sources, rebuild the single file with `node tools/build.mjs`.
 
-| Действие | Клавиатура | Геймпад |
+Progress is saved in the browser: at lanterns, when moving between levels and after defeating bosses.
+
+## Controls
+
+| Action | Keyboard | Gamepad |
 |---|---|---|
-| Движение | ← → | левый стик, крестовина |
-| Прыжок (удерживайте — выше; в воздухе — двойной) | Z | A |
-| Удар (↑ + X — вверх, ↓ + X в прыжке — вниз с отскоком) | X | X |
-| Рывок с неуязвимостью | C | B, RB, RT |
-| Заклинание (↑ + V — световой столп) | V | Y |
-| Фляга лечения | B | LB, LT |
-| Взаимодействие (фонарь, сундук, торговец, выход) | ↑ | вверх |
-| Спрыгнуть с платформы | ↓ + Z | вниз + A |
-| Снаряжение | I, Tab | Back |
-| Пауза | Esc | Start |
-| Меню: выбрать / назад | Z / X | A / B |
+| Move | ← → | left stick, D-pad |
+| Jump (hold for higher; press again in the air for a double jump) | Z | A |
+| Attack (↑ + X attacks upward, ↓ + X in the air is a pogo strike) | X | X |
+| Dash with invulnerability | C | B, RB, RT |
+| Spell (↑ + V casts a pillar of light) | V | Y |
+| Healing flask | B | LB, LT |
+| Interact (lantern, chest, merchant, exit) | ↑ | up |
+| Drop through a platform | ↓ + Z | down + A |
+| Equipment | I, Tab | Back |
+| Pause | Esc | Start |
+| Menu: select / back | Z / X | A / B |
 
-Левая рука лежит на Z X C V B, правая на стрелках. Любую клавишу можно переназначить в меню «Управление» (на титульном экране или в паузе): у каждого действия есть основная и запасная клавиша, раскладка сохраняется в браузере, а подсказки на табличках показывают ваши клавиши. Запасные клавиши тоже работают: WASD, Пробел, J, Shift, Q, E и мышь.
+Your left hand rests on Z X C V B and your right hand on the arrow keys. Every action can be rebound in the Controls menu («Управление») on the title screen or in the pause menu. Each action has a primary and a secondary key, the layout is saved in the browser, and the hints on in-game signs show your own keys. The secondary keys work too: WASD, Space, J, Shift, Q, E and the mouse.
 
-Клавиши привязаны к физическим кнопкам, поэтому работают и в русской раскладке. На сенсорных экранах появляется экранное управление.
+Keys are bound to physical buttons, so they work with any keyboard layout. On touch screens, on-screen controls appear.
 
-## Что есть в игре
+## What's in the game
 
-- **Две главы по пять уровней.**
-  - Глава I, «Сумрачная Роща»: Опушка Тумана, Корневые Тропы, Грибные Своды, Затопленная Чаща, Сердце Рощи.
-  - Глава II, «Пепельная Цитадель»: Пепельные Врата, Кузня Угасших, Мост Вздохов, Багровые Залы, Трон Пепла.
-- **Два босса с фазами.**
-  - Хранитель Корней: прыжки с ударной волной, таран, корни из-под земли, удары лапой; во второй фазе дождь шипов.
-  - Пепельный Король: серии ударов, огненные волны, телепорт с ударом сверху, кольцо углей; во второй и третьей фазах огненный след и огненные столпы.
-- **12 видов оружия** с разной скоростью, дальностью и свойствами: крит, пробивание щитов, кровотечение, иней, вампиризм, поджог, ударная волна, цепная молния, удвоенный сбор души.
-- **9 комплектов брони.** Они меняют облик героя и дают бонусы: регенерацию, шипы, огнестойкость, дополнительную неуязвимость, ускоренный рывок.
-- **12 видов врагов,** у каждого своё поведение: щитоносцы блокируют удары спереди, лучники целятся, жрецы телепортируются, жуки взрываются, големы бьют о землю.
-- **Механики souls-like.**
-  - Фонари служат чекпоинтами: отдых у них возрождает врагов.
-  - Искры — это валюта и опыт. Их тратят на прокачку живучести, выносливости и силы.
-  - После смерти искры остаются в «тени» на месте гибели, их можно вернуть.
-  - Есть фляги лечения, выносливость, торговка Мойра и сундуки.
-  - После финала открывается Новая игра+.
-- **Постобработка на WebGL:** свечение (bloom), хроматическая аберрация, виньетка, плёночное зерно, цветокоррекция под каждый уровень, красная вспышка при уроне, обесцвечивание при смерти.
-- **Динамическое освещение,** параллакс-фоны в четыре слоя, туман, лучи света, атмосферные частицы (светлячки, споры, дождь, пепел, угли), трава, которая колышется и пригибается под героем.
-- **Генеративная музыка** для каждой главы и обоих боссов, процедурные звуки ударов, рывков, заклинаний и рёва.
+- **Two chapters of five levels each.**
+  - Chapter I, Twilight Grove: Mist Edge, Root Paths, Fungal Vaults, Flooded Thicket, Heart of the Grove.
+  - Chapter II, Ashen Citadel: Ashen Gate, Forge of the Faded, Bridge of Sighs, Crimson Halls, Throne of Ash.
+- **Two multi-phase bosses.**
+  - The Root Warden: shockwave leaps, charges, roots bursting from the ground, claw swipes; a rain of thorns in the second phase.
+  - The Ash King: attack combos, fire waves, a teleport into a plunging strike, a ring of embers; a trail of fire and pillars of flame in the second and third phases.
+- **12 weapons** with different speed, reach and properties: critical hits, shield piercing, bleeding, frost, lifesteal, burning, shockwaves, chain lightning and doubled soul gain.
+- **9 armor sets.** They change the hero's look and grant bonuses: regeneration, thorns, fire resistance, extra invulnerability, faster dashes.
+- **12 enemy types,** each with its own behavior: shield bearers block attacks from the front, archers take aim, priests teleport, beetles explode, golems pound the ground.
+- **Souls-like mechanics.**
+  - Lanterns are checkpoints, and resting at one respawns enemies.
+  - Sparks are both currency and experience. Spend them on vitality, stamina and strength.
+  - When you die, your sparks stay behind in a shade where you fell, and you can win them back.
+  - Healing flasks, stamina, Moira the merchant and chests.
+  - New Game+ unlocks after the ending.
+- **WebGL post-processing:** bloom, chromatic aberration, vignette, film grain, per-level color grading, a red flash on taking damage and desaturation on death.
+- **Dynamic lighting,** four-layer parallax backgrounds, fog, light shafts, ambient particles (fireflies, spores, rain, ash, embers), and grass that sways and bends under the hero.
+- **Generative music** for each chapter and both bosses, plus procedural sounds for hits, dashes, spells and roars.
 
-## Сюжет и финал
+## Story and ending
 
-Давным-давно рассвет не поднимался сам: орден Фонарщиков каждое утро зажигал его в Великом Фонаре, и свет тёк по корням Рощи во все концы земли. Когда пламя начало слабеть, Король Рассвета испугался, что оно угаснет навсегда, и запер его в своей короне. Мир погрузился в сумерки, Хранитель Корней обезумел во тьме, а Цитадель сгорела в украденном огне. Фонарщики уходили к трону один за другим и угасали в пути, оставляя после себя фонари. Это те самые чекпоинты, к которым возвращается герой.
+Long ago, dawn did not rise on its own. Every morning the Order of Lamplighters lit it in the Great Lantern, and the light flowed through the roots of the Grove to every corner of the land. When the flame began to fade, the Dawn King feared it would die out forever and locked it inside his crown. The world sank into twilight, the Root Warden went mad in the dark, and the Citadel burned in the stolen fire. One by one the lamplighters set out for the throne and faded on the way, leaving their lanterns behind. These are the very checkpoints the hero returns to.
 
-После победы над Пепельным Королём нужно зажечь Великий Фонарь. Тогда запускается финальная кат-сцена «Путь фитиля» (около полутора минут, на движке игры). Клавиша прыжка листает сцены, двойное нажатие Esc пропускает финал. С экрана поздравления финал можно посмотреть ещё раз.
+After defeating the Ash King, light the Great Lantern to start the final cutscene, The Wick's Path («Путь фитиля»). It lasts about a minute and a half and runs on the game engine. The jump key advances the scenes, and pressing Esc twice skips the ending. You can watch the ending again from the congratulations screen.
 
-Если вы уже начали Новую игру+, на титульном экране есть пункт «Вернуться к Трону Пепла». Он вернёт вас к фонарю перед тронным залом со всем снаряжением и прокачкой. Король будет уже повержен, останется зажечь Великий Фонарь.
+If you have already started New Game+, the title screen offers Return to the Throne of Ash («Вернуться к Трону Пепла»). It takes you to the lantern in front of the throne room with all your equipment and upgrades. The King is already defeated; all that is left is to light the Great Lantern.
 
-## Выбор уровня
+## Level select
 
-После победы над Пепельным Королём (или после начала Новой игры+) пункт «Выбор уровня» открывает все 10 уровней: на титульном экране, в паузе и на экране поздравления. До прохождения в нём доступны только уже посещённые уровни. Оружие, броня и прокачка сохраняются.
+After defeating the Ash King (or after starting New Game+), the Level Select menu («Выбор уровня») unlocks all 10 levels from the title screen, the pause menu and the congratulations screen. Before that, it only lists the levels you have already visited. Weapons, armor and upgrades are kept.
 
-- **Обычный уровень:** кнопка «Играть».
-- **Сердце Рощи:** «Бой: Хранитель» — сразиться с боссом снова, «Без босса» — пройти дальше.
-- **Трон Пепла:** «Бой: Король» — сразиться с боссом снова, «К финалу» — сразу к Великому Фонарю и финальной кат-сцене.
+- **Regular level:** Play («Играть»).
+- **Heart of the Grove:** Fight: Warden («Бой: Хранитель») to face the boss again, or No boss («Без босса») to move on.
+- **Throne of Ash:** Fight: King («Бой: Король») to face the boss again, or To the ending («К финалу») to go straight to the Great Lantern and the final cutscene.
 
-Номер версии написан внизу титульного экрана. Если пункта «Выбор уровня» нет, обновите страницу без кэша (Ctrl+F5).
+The version number is shown at the bottom of the title screen. If Level Select is missing, reload the page without cache (Ctrl+F5).
 
-## Структура
+## Project structure
 
 ```
-index.html          страница игры
-src/util.js         математика, шум, цвета
-src/data.js         оружие, броня, враги, темы уровней
-src/physics.js      столкновения с тайловой картой
-src/input.js        клавиатура, мышь, геймпад, сенсор
-src/audio.js        звуковые эффекты и генеративная музыка (WebAudio)
-src/post.js         постобработка (WebGL)
-src/particles.js    частицы
-src/gfx.js          фоны, текстуры, оружие, иконки
-src/levels.js       10 уровней (построитель карт)
-src/world.js        мир уровня: контуры скал, декор, жидкости
-src/player.js       герой: управление, бой, анимация
-src/enemies.js      12 видов врагов
-src/projectiles.js  снаряды
-src/bosses.js       два босса
-src/objects.js      фонари, сундуки, торговец, выход, искры, тень
-src/cinema.js       финальная кат-сцена
-src/ui.js           меню, HUD, инвентарь, магазин, финал
-src/game.js         игровой цикл, камера, освещение, рендер, сохранения
-tools/build.mjs     сборка в один HTML-файл
-tools/validate.mjs  проверка уровней
+index.html          game page
+src/util.js         math, noise, colors
+src/data.js         weapons, armor, enemies, level themes
+src/physics.js      tilemap collisions
+src/input.js        keyboard, mouse, gamepad, touch
+src/audio.js        sound effects and generative music (WebAudio)
+src/post.js         post-processing (WebGL)
+src/particles.js    particles
+src/gfx.js          backgrounds, textures, weapons, icons
+src/levels.js       10 levels (map builder)
+src/world.js        level world: rock outlines, decor, liquids
+src/player.js       hero: controls, combat, animation
+src/enemies.js      12 enemy types
+src/projectiles.js  projectiles
+src/bosses.js       two bosses
+src/objects.js      lanterns, chests, merchant, exit, sparks, shade
+src/cinema.js       final cutscene
+src/ui.js           menus, HUD, inventory, shop, ending
+src/game.js         game loop, camera, lighting, rendering, saves
+tools/build.mjs     build into a single HTML file
+tools/validate.mjs  level validation
 ```
 
-## Проверка уровней
+## Level validation
 
 ```
 node tools/validate.mjs
 ```
 
-Валидатор моделирует прыжки, двойные прыжки и рывки на реальной физике героя. Он проверяет, что в каждом уровне достижимы выход, все сундуки, фонари, торговцы и арены боссов. Проверка учитывает способности по главам: в первой главе нет двойного прыжка.
+The validator simulates jumps, double jumps and dashes using the hero's actual physics. It checks that every level's exit, chests, lanterns, merchants and boss arenas are reachable. It takes per-chapter abilities into account: there is no double jump in Chapter I.
+
+## License
+
+[MIT](LICENSE)
